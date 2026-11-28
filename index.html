@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2f56">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 일정">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<title>내 일정</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff;color:#1d2433}
+body.desk{user-select:none}
+#wrap{height:100%;display:flex;flex-direction:column}
+#bar{height:26px;flex:none;background:#1f2f56;color:#fff;font-size:12px;display:flex;align-items:center;padding:0 6px 0 10px;gap:8px}
+body.desk #bar{height:22px;font-size:11px}
+#bar .t{flex:1;display:flex;align-items:center;gap:8px;height:100%;min-width:0;white-space:nowrap;overflow:hidden}
+body.desk #bar .t{cursor:move}
+#bar i{width:7px;height:7px;border-radius:50%;background:#999;display:inline-block;flex:none}
+#bar .r{display:flex;gap:4px}
+#bar button{background:none;border:0;color:#fff;font:inherit;font-size:14px;cursor:pointer;padding:0 6px;opacity:.85}
+#bar button:hover{opacity:1;background:rgba(255,255,255,.15)}
+#host{flex:1;display:flex;padding:8px 10px 10px;min-height:0;overflow:auto}
+#login,#cfg{position:fixed;inset:0;background:rgba(244,246,250,.97);display:none;align-items:center;justify-content:center;z-index:100}
+body.desk #login,body.desk #cfg{inset:22px 0 0 0}
+#login.on,#cfg.on{display:flex}
+.box{background:#fff;border:1px solid #dfe3ec;border-radius:12px;padding:20px;width:300px;max-width:calc(100% - 24px);box-sizing:border-box;box-shadow:0 8px 24px rgba(20,30,60,.12);font-size:13px}
+.box h3{margin:0 0 12px;font-size:16px}
+.box input[type=email],.box input[type=password],.box input[type=number]{width:100%;box-sizing:border-box;padding:9px;border:1px solid #dfe3ec;border-radius:7px;margin-bottom:8px;font:inherit;font-size:15px}
+.box .row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.box .row label{width:70px;color:#6b7385}
+.box .row input[type=number]{width:80px;margin:0;font-size:13px}
+.box .pri{width:100%;padding:10px;border:0;border-radius:8px;background:#1f2f56;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:4px}
+.box .lnk{background:none;border:0;color:#6b7385;font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+.box .note{color:#8a8f9c;font-size:11px;margin-top:8px;line-height:1.5}
+.dk{display:none}body.desk .dk{display:flex}body.desk .web{display:none}
+#lgErr{color:#d9342b;min-height:18px;font-size:12px}
+@media (max-width:700px){#host{padding:6px}}
+</style></head>
+<body><div id="wrap">
+<div id="bar"><span class="t pywebview-drag-region">📅 내 일정 <i id="st"></i><span id="stt"></span></span>
+  <div class="r"><button id="bRe" title="새로고침">⟳</button><button id="bCfg" title="설정">⚙</button></div></div>
+<div id="host"></div>
+</div>
+<div id="login"><div class="box"><h3>내 일정 로그인</h3>
+  <input type="email" id="lgEmail" placeholder="이메일 (학원관리 계정)" autocomplete="username"><input type="password" id="lgPw" placeholder="비밀번호" autocomplete="current-password">
+  <div id="lgErr"></div><button class="pri" id="lgBtn">로그인</button></div></div>
+<div id="cfg"><div class="box"><h3>설정</h3>
+  <div class="row dk"><label>가로 크기</label><input type="number" id="cW" min="400" max="4000" step="10"> px</div>
+  <div class="row dk"><label>세로 크기</label><input type="number" id="cH" min="300" max="3000" step="10"> px</div>
+  <div class="row dk"><label>투명도</label><input type="range" id="cOp" min="40" max="100" step="5" style="flex:1"><span id="cOpV"></span></div>
+  <div class="row dk"><label>자동 실행</label><input type="checkbox" id="cAuto"> 윈도우 켜질 때 같이 켜기</div>
+  <div class="row"><label>로그인</label><span id="cWho" style="color:#1d2433"></span></div>
+  <button class="pri" id="cOk">닫기</button>
+  <div class="row" style="justify-content:space-between;margin-top:14px"><button class="lnk" id="cOut">로그아웃</button><button class="lnk dk" id="cQuit">바탕화면 달력 끄기</button></div>
+  <div class="note dk">위치는 맨 위 남색 줄을 끌어서 옮겨요.</div>
+  <div class="note web">핸드폰·탭: 브라우저 메뉴의 '홈 화면에 추가'를 누르면 앱처럼 쓸 수 있어요.</div></div></div>
+
+<script>
+/* ---------- 내 일정 달력 (학원관리 '내 일정' 메뉴와 바탕화면 달력이 같이 쓰는 화면) ---------- */
+(function(){
+const HOL={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};
+const TCOL=['','#d9342b','#2f62d6','#16935a','#e07b00','#7a45c9','#8a8f9c'];
+const BCOL=['','#fff1a8','#ffd6de','#d3e8ff','#d6f3dc','#eadcff'];
+const WD=['일','월','화','수','목','금','토'];
+const CSS=`
+.mc{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1d2433}
+.mc *{box-sizing:border-box}
+.mc-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mc-head b{font-size:calc(var(--mcfs) + 4px);min-width:120px;text-align:center}
+.mc-b{border:1px solid #dfe3ec;background:#fff;border-radius:7px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:#1d2433;line-height:1.4}
+.mc-b:hover{background:#f2f4f9}
+.mc-b.on{background:#1f2f56;color:#fff;border-color:#1f2f56}
+.mc-sp{flex:1}
+.mc-slot{display:flex;gap:6px;align-items:center}
+.mc-wd{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;font-weight:700;text-align:center;color:#6b7385;padding-bottom:4px}
+.mc-wd .su{color:#d9342b}.mc-wd .sa{color:#2f62d6}
+.mc-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#dfe3ec;border:1px solid #dfe3ec;border-radius:8px;overflow:hidden;min-height:0}
+.mc-d{background:#fff;padding:3px 5px;overflow:hidden;cursor:pointer;min-height:60px;display:flex;flex-direction:column}
+.mc-d:hover{box-shadow:inset 0 0 0 2px #9fb2dd}
+.mc-d.out{background:#f7f8fb}.mc-d.out .mc-n,.mc-d.out .mc-t{opacity:.45}
+.mc-d.today{box-shadow:inset 0 0 0 2px #1f2f56}
+.mc-d.sel{box-shadow:inset 0 0 0 2px #e39b1b}
+.mc-n{font-size:12px;font-weight:700;display:flex;gap:4px;align-items:baseline;white-space:nowrap}
+.mc-n small{font-weight:400;font-size:10px;overflow:hidden;text-overflow:ellipsis}
+.mc-d.today .mc-n>span{background:#1f2f56;color:#fff;border-radius:9px;padding:0 6px}
+.mc-su .mc-n,.mc-hol .mc-n{color:#d9342b}.mc-sa .mc-n{color:#2f62d6}
+.mc-t{font-size:var(--mcfs);line-height:1.35;white-space:pre-wrap;word-break:break-all;overflow:hidden;flex:1;margin-top:1px}
+.mc-ed{position:absolute;z-index:50;width:290px;background:#fff;border:1px solid #cfd5e2;border-radius:10px;box-shadow:0 10px 30px rgba(20,30,60,.22);padding:10px}
+.mc-ed h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center}
+.mc-ed h4 span{margin-left:auto;font-weight:400;font-size:11px;color:#8a8f9c}
+.mc-ed textarea{width:100%;height:150px;resize:vertical;border:1px solid #dfe3ec;border-radius:7px;padding:7px;font-family:inherit;font-size:var(--mcfs);line-height:1.4;outline:none}
+.mc-ed textarea:focus{border-color:#7f95c9}
+.mc-row{display:flex;gap:5px;align-items:center;margin-top:7px;font-size:11px;color:#6b7385}
+.mc-row>em{font-style:normal;width:34px}
+.mc-sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd5e2;cursor:pointer;padding:0}
+.mc-sw.on{box-shadow:0 0 0 2px #1f2f56}
+.mc-sw.none{background:linear-gradient(135deg,#fff 45%,#d9342b 46%,#d9342b 54%,#fff 55%)}
+@media (max-width:700px){.mc-d{min-height:64px;padding:2px 3px}.mc-n small{display:none}.mc-head{gap:4px;flex-wrap:nowrap}.mc-head b{min-width:0;font-size:15px;white-space:nowrap}.mc-b{padding:3px 7px}.mc-sp{flex:1;min-width:0}}
+`;
+function p2(n){return String(n).padStart(2,'0')}
+function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadCfg(k){let c={};try{c=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}return Object.assign({fs:13,mode:'month',weeks:5},c)}
+
+function MyCal(host,store,opt){
+  opt=opt||{};
+  if(!document.getElementById('mc-css')){const s=document.createElement('style');s.id='mc-css';s.textContent=CSS;document.head.appendChild(s)}
+  const CK=opt.cfgKey||'mycal_cfg';
+  const cfg=loadCfg(CK);
+  const me={cfg};
+  let base=new Date();base.setHours(0,0,0,0); // 보고 있는 달(또는 주)
+  let ed=null; // {date,el,ta,c,b}
+  host.innerHTML='';
+  const root=document.createElement('div');root.className='mc';host.appendChild(root);
+  root.innerHTML=`<div class="mc-head">
+      <button class="mc-b" data-a="prev">‹</button><b class="mc-title"></b><button class="mc-b" data-a="next">›</button>
+      <button class="mc-b" data-a="today">오늘</button>
+      <span class="mc-sp"></span>
+      <button class="mc-b" data-a="mode"></button>
+      <button class="mc-b" data-a="fs-" title="글씨 작게">가−</button><button class="mc-b" data-a="fs+" title="글씨 크게">가+</button>
+      <span class="mc-slot"></span></div>
+    <div class="mc-wd">${WD.map((w,i)=>`<div class="${i===0?'su':i===6?'sa':''}">${w}</div>`).join('')}</div>
+    <div class="mc-grid"></div>`;
+  const grid=root.querySelector('.mc-grid');
+  me.slot=root.querySelector('.mc-slot');
+  function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
+  function startDay(){
+    if(cfg.mode==='weeks'){const d=new Date(base);d.setDate(d.getDate()-d.getDay());return d}
+    const d=new Date(base.getFullYear(),base.getMonth(),1);d.setDate(1-d.getDay());return d;
+  }
+  function rows(){
+    if(cfg.mode==='weeks')return cfg.weeks;
+    const f=new Date(base.getFullYear(),base.getMonth(),1),n=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+    return Math.ceil((f.getDay()+n)/7);
+  }
+  function render(){
+    if(ed)return;
+    root.style.setProperty('--mcfs',cfg.fs+'px');
+    const s=startDay(),R=rows(),today=key(new Date());
+    if(cfg.mode==='weeks'){const e=new Date(s);e.setDate(e.getDate()+R*7-1);root.querySelector('.mc-title').textContent=`${s.getMonth()+1}월 ${s.getDate()}일 ~ ${e.getMonth()+1}월 ${e.getDate()}일`}
+    else root.querySelector('.mc-title').textContent=`${base.getFullYear()}년 ${base.getMonth()+1}월`;
+    root.querySelector('[data-a=mode]').textContent=cfg.mode==='weeks'?`${cfg.weeks}주씩 보기`:'한 달 보기';
+    grid.style.gridTemplateRows=`repeat(${R},minmax(60px,1fr))`;
+    let h='';
+    for(let i=0;i<R*7;i++){
+      const d=new Date(s);d.setDate(s.getDate()+i);const k=key(d),v=store.get(k)||{},hol=HOL[k.slice(5)];
+      const cls=['mc-d'];if(d.getDay()===0)cls.push('mc-su');if(d.getDay()===6)cls.push('mc-sa');if(hol)cls.push('mc-hol');
+      if(cfg.mode!=='weeks'&&d.getMonth()!==base.getMonth())cls.push('out');if(k===today)cls.push('today');
+      const lbl=d.getDate()===1?`${d.getMonth()+1}/${d.getDate()}`:d.getDate();
+      h+=`<div class="${cls.join(' ')}" data-d="${k}" style="${v.b?'background:'+v.b+';':''}"><div class="mc-n"><span>${lbl}</span>${hol?`<small>${hol}</small>`:''}</div><div class="mc-t" style="${v.c?'color:'+v.c:''}">${esc(v.t||'')}</div></div>`;
+    }
+    grid.innerHTML=h;
+    if(opt.onRender)opt.onRender();
+  }
+  function move(n){
+    if(cfg.mode==='weeks')base.setDate(base.getDate()+7*n);
+    else base=new Date(base.getFullYear(),base.getMonth()+n,1);
+    render();
+  }
+  root.querySelector('.mc-head').addEventListener('click',e=>{
+    const a=e.target.closest('[data-a]');if(!a)return;const x=a.dataset.a;
+    close();
+    if(x==='prev')move(-1);else if(x==='next')move(1);
+    else if(x==='today'){base=new Date();base.setHours(0,0,0,0);render()}
+    else if(x==='mode'){
+      if(cfg.mode==='month'){cfg.mode='weeks';cfg.weeks=4}else if(cfg.weeks<6)cfg.weeks++;else{cfg.mode='month';base=new Date(base.getFullYear(),base.getMonth(),1)}
+      saveCfg();render();
+    }
+    else if(x==='fs-'||x==='fs+'){cfg.fs=Math.max(10,Math.min(24,cfg.fs+(x==='fs+'?1:-1)));saveCfg();render()}
+  });
+  grid.addEventListener('click',e=>{const c=e.target.closest('.mc-d');if(c)open(c.dataset.d,c)});
+  grid.addEventListener('wheel',e=>{if(ed||Math.abs(e.deltaY)<20)return;e.preventDefault();move(e.deltaY>0?1:-1)},{passive:false});
+
+  function open(k,cell){
+    close();
+    const v=store.get(k)||{};
+    const [y,m,d]=k.split('-').map(Number),w=WD[new Date(y,m-1,d).getDay()];
+    const el=document.createElement('div');el.className='mc-ed';
+    el.innerHTML=`<h4>${m}월 ${d}일 (${w})<span>바깥을 누르면 저장돼요</span></h4>
+      <textarea spellcheck="false" placeholder="일정·메모를 적으세요 (Enter로 줄바꿈)"></textarea>
+      <div class="mc-row"><em>글자</em>${TCOL.map(c=>`<button class="mc-sw${c?'':' none'}" data-c="${c}" style="${c?'background:'+c:''}"></button>`).join('')}</div>
+      <div class="mc-row"><em>바탕</em>${BCOL.map(c=>`<button class="mc-sw${c?'':' none'}" data-b="${c}" style="${c?'background:'+c:''}"></button>`).join('')}
+        <span class="mc-sp"></span><button class="mc-b" data-x="clr">비우기</button></div>`;
+    root.appendChild(el);
+    ed={date:k,el,ta:el.querySelector('textarea'),c:v.c||'',b:v.b||'',orig:JSON.stringify({t:v.t||'',c:v.c||'',b:v.b||''})};
+    ed.ta.value=v.t||'';ed.ta.style.color=ed.c||'';
+    const paint=()=>{el.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===ed.c));el.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===ed.b));ed.ta.style.color=ed.c||'';ed.ta.style.background=ed.b||'#fff'};
+    paint();
+    el.addEventListener('click',e=>{const t=e.target;
+      if(t.dataset.c!==undefined){ed.c=t.dataset.c;paint();ed.ta.focus()}
+      else if(t.dataset.b!==undefined){ed.b=t.dataset.b;paint();ed.ta.focus()}
+      else if(t.dataset.x==='clr'){ed.ta.value='';ed.c='';ed.b='';paint();ed.ta.focus()}});
+    ed.ta.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&e.ctrlKey)){e.preventDefault();close()}});
+    grid.querySelectorAll('.mc-d.sel').forEach(x=>x.classList.remove('sel'));cell.classList.add('sel');
+    // 위치: 칸 옆(좁은 화면은 가운데)
+    const R=root.getBoundingClientRect(),C=cell.getBoundingClientRect(),W=290,H=el.offsetHeight||260;
+    let left,top;
+    if(R.width<520){left=Math.max(0,(R.width-W)/2);top=4}
+    else{left=C.right-R.left+6;if(left+W>R.width)left=C.left-R.left-W-6;if(left<0)left=Math.max(0,(R.width-W)/2);top=C.top-R.top}
+    if(top+H>R.height)top=Math.max(0,R.height-H);
+    el.style.left=left+'px';el.style.top=top+'px';
+    setTimeout(()=>{ed&&ed.ta.focus();if(ed)ed.ta.setSelectionRange(ed.ta.value.length,ed.ta.value.length)},0);
+  }
+  function close(){
+    if(!ed)return;const e=ed;ed=null;
+    const t=e.ta.value.replace(/\s+$/,'');
+    const n={t,c:t?e.c:'',b:e.b};
+    if(JSON.stringify(n)!==e.orig){const o={t:n.t};if(n.c)o.c=n.c;if(n.b)o.b=n.b;store.set(e.date,o)}
+    e.el.remove();render();
+  }
+  document.addEventListener('pointerdown',e=>{if(ed&&!ed.el.contains(e.target))close()},true);
+  if(opt.closeOnBlur)window.addEventListener('blur',()=>close());
+  me.render=render;me.close=close;me.editing=()=>!!ed;
+  me.setFs=v=>{cfg.fs=v;saveCfg();render()};
+  render();
+  return me;
+}
+window.MyCal=MyCal;
+})();
+
+</script>
+<script>
+/* 내 일정 — 바탕화면·핸드폰·탭이 같이 쓰는 달력. 학원관리와는 따로이고, Supabase의 my_calendar 표만 써요. */
+const SUPA={url:'https://qbempbldglsplueoaasu.supabase.co',key:'sb_publishable_SGlGTgma8qrGR2BfrMnSww_Xsz0STvj'};
+const T='my_calendar';
+const $=id=>document.getElementById(id);
+const PY=()=>window.pywebview&&window.pywebview.api;
+function deskOn(){if(PY())document.body.classList.add('desk')}
+window.addEventListener('pywebviewready',deskOn);deskOn();
+
+let SES=null;try{SES=JSON.parse(localStorage.getItem('mc_session')||'null')}catch(e){}
+const Auth={
+  store(s){SES=s;try{s?localStorage.setItem('mc_session',JSON.stringify(s)):localStorage.removeItem('mc_session')}catch(e){}},
+  async call(path,body){const r=await fetch(SUPA.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)),{status:r.status});return j},
+  keep(j){this.store({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),uid:j.user?j.user.id:(SES&&SES.uid),email:j.user?j.user.email:(SES&&SES.email)})},
+  async login(e,p){this.keep(await this.call('token?grant_type=password',{email:e,password:p}))},
+  async refresh(){if(!SES||!SES.refresh)throw Object.assign(new Error('no session'),{status:401});
+    try{this.keep(await this.call('token?grant_type=refresh_token',{refresh_token:SES.refresh}))}catch(e){if(e.status===400||e.status===401)e.status=401;throw e}},
+  async token(){if(!SES)throw Object.assign(new Error('login'),{status:401});if(Date.now()>SES.exp-60000){if(!this._p)this._p=this.refresh().finally(()=>{this._p=null});await this._p}return SES.access}
+};
+async function api(method,path,body,extra,retried){
+  const tok=await Auth.token();
+  const r=await fetch(SUPA.url+'/rest/v1/'+path,{method,headers:Object.assign({apikey:SUPA.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},extra||{}),body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&!retried){await Auth.refresh();return api(method,path,body,extra,true)}
+  if(!r.ok){const t=await r.text();throw Object.assign(new Error(t||('HTTP '+r.status)),{status:r.status})}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+
+/* 데이터: 이 기기에 먼저 저장 → 서버로 올림. 서버는 20초마다·창으로 돌아올 때 확인 */
+let M={},PEND={};
+function loadLocal(){try{M=JSON.parse(localStorage.getItem('mc_cache')||'{}')||{};PEND=JSON.parse(localStorage.getItem('mc_pend')||'{}')||{}}catch(e){M={};PEND={}}}
+loadLocal();
+let LAST='',pushT=null,pulling=false,pushing=false;
+function keepLocal(){try{localStorage.setItem('mc_cache',JSON.stringify(M));localStorage.setItem('mc_pend',JSON.stringify(PEND))}catch(e){}}
+function st(s,msg){$('st').style.background={ok:'#3ed68b',saving:'#f0b429',err:'#ff6b6b'}[s]||'#999';$('stt').textContent=msg||''}
+const store={get:k=>M[k],set:(k,v)=>{M[k]=v;PEND[k]=v;keepLocal();clearTimeout(pushT);pushT=setTimeout(push,400);st('saving','저장 중…')}};
+async function push(){
+  if(pushing||!SES)return;const ks=Object.keys(PEND);if(!ks.length)return;pushing=true;
+  try{await api('POST',T+'?on_conflict=owner,day',ks.map(k=>({owner:SES.uid,day:k,data:PEND[k]})),{Prefer:'resolution=merge-duplicates,return=minimal'});
+    ks.forEach(k=>{if(PEND[k]===M[k])delete PEND[k]});keepLocal();st(Object.keys(PEND).length?'saving':'ok',Object.keys(PEND).length?'저장 중…':'');
+    if(Object.keys(PEND).length){clearTimeout(pushT);pushT=setTimeout(push,400)}}
+  catch(e){handleErr(e);clearTimeout(pushT);pushT=setTimeout(push,15000)}
+  finally{pushing=false}
+}
+function handleErr(e){
+  console.warn(e);
+  if(e.status===401)showLogin('다시 로그인해 주세요');
+  else if(e.status===404||/my_calendar/.test(e.message||''))st('err','서버에 달력 표가 없어요 (SQL 먼저 실행)');
+  else if(e.status===403)st('err','권한이 없어요');
+  else st('err','연결 안 됨 · 연결되면 저장돼요');
+}
+async function pull(full){
+  if(pulling||!SES)return;pulling=true;
+  try{
+    if(Object.keys(PEND).length)await push();
+    let q=T+'?select=day,data,updated_at&order=updated_at.asc&limit=10000';
+    if(!full&&LAST)q+='&updated_at=gt.'+encodeURIComponent(LAST);
+    const rows=await api('GET',q)||[];
+    if(full){const n={};Object.keys(PEND).forEach(k=>n[k]=PEND[k]);M=n}
+    rows.forEach(r=>{if(!(r.day in PEND))M[r.day]=r.data;if(r.updated_at>LAST)LAST=r.updated_at});
+    keepLocal();if(!cal.editing())cal.render();if(!Object.keys(PEND).length)st('ok','');
+  }catch(e){handleErr(e)}finally{pulling=false}
+}
+function showLogin(m){$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
+$('lgBtn').onclick=async()=>{
+  $('lgErr').textContent='';const prev=SES&&SES.uid;
+  try{await Auth.login($('lgEmail').value.trim(),$('lgPw').value);$('lgPw').value='';$('login').classList.remove('on');
+    if(prev&&prev!==SES.uid){M={};PEND={};keepLocal()}LAST='';pull(true)}
+  catch(e){$('lgErr').textContent='로그인하지 못했어요. 이메일·비밀번호를 확인해 주세요.'}};
+$('lgPw').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
+
+const cal=MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true});
+$('bRe').onclick=()=>{LAST='';pull(true)};
+$('bCfg').onclick=async()=>{
+  cal.close();$('cWho').textContent=(SES&&SES.email)||'-';
+  const p=PY();if(p){try{const g=await p.get_cfg();$('cW').value=g.w;$('cH').value=g.h;$('cOp').value=g.op;$('cOpV').textContent=g.op+'%';$('cAuto').checked=!!g.auto}catch(e){}}
+  $('cfg').classList.add('on')};
+$('cOp').oninput=()=>{$('cOpV').textContent=$('cOp').value+'%';const p=PY();if(p)p.set_opacity(+$('cOp').value)};
+$('cOk').onclick=()=>{const p=PY();if(p){p.resize(+$('cW').value||1000,+$('cH').value||680);p.set_autostart($('cAuto').checked)}$('cfg').classList.remove('on');setTimeout(()=>cal.render(),200)};
+$('cOut').onclick=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';cal.render();$('cfg').classList.remove('on');st('','');showLogin()};
+$('cQuit').onclick=()=>{const p=PY();if(p)p.quit()};
+window.addEventListener('focus',()=>pull(false));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull(false)});
+window.addEventListener('resize',()=>{if(!cal.editing())cal.render()});
+window.addEventListener('storage',e=>{if(e.key==='mc_cache'&&!cal.editing()){loadLocal();cal.render()}});
+setInterval(()=>pull(false),20000);
+setInterval(()=>{LAST='';pull(true)},10*60*1000);
+if(!SES)showLogin();else pull(true);
+</script></body></html>
