@@ -629,6 +629,20 @@ $('edit').addEventListener('mousedown',e=>{
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
 window.__dbl=(x,y)=>{try{cal.openAt(x,y)}catch(e){}};
 /* 잠자는 동안 한 번 클릭으로 깨울 수 있는 곳: 설정·새로고침·달 넘기기·오늘·이벤트 버튼 */
+/* 바탕화면 그림용: 지금 달력 모습을 그림(RGBA)으로 만들어 돌려줌 */
+window.__snapshot=async(W,H)=>{
+  try{
+    const w=innerWidth,h=innerHeight;
+    const html=new XMLSerializer().serializeToString(document.documentElement);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${html}</foreignObject></svg>`;
+    const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.scale(W/w,H/h);x.drawImage(img,0,0);
+    const d=x.getImageData(0,0,W,H).data;let s='';
+    for(let i=0;i<d.length;i+=0x8000)s+=String.fromCharCode.apply(null,d.subarray(i,i+0x8000));
+    return btoa(s);
+  }catch(e){console.warn('snapshot',e);return null}
+};
 window.__sleepNow=()=>{if(['login','pwBox','edit'].some(id=>$(id).classList.contains('on')))return false;cal.closeAll();return true};
 window.__hitBtn=(x,y)=>{const el=document.elementFromPoint(x,y);return !!(el&&el.closest('#bar button,.mc-head [data-a],.mc-up [data-ev]'))};
 let WP=null;
