@@ -644,6 +644,7 @@ window.__snapshot=async(W,H)=>{
     return btoa(s);
   }catch(e){console.warn('snapshot',e);return null}
 };
+window.__snapStart=(W,H)=>{window.__snapRes='';window.__snapshot(W,H).then(r=>{window.__snapRes=r||'ERR'})};
 window.__sleepNow=()=>{if(['login','pwBox','edit'].some(id=>$(id).classList.contains('on')))return false;cal.closeAll();return true};
 window.__hitBtn=(x,y)=>{const el=document.elementFromPoint(x,y);return !!(el&&el.closest('#bar button,.mc-head [data-a],.mc-up [data-ev]'))};
 let WP=null;
