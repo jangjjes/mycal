@@ -98,7 +98,7 @@ body.desk{user-select:none}
   <div class="dk" style="flex-direction:column">
     <h5>바탕화면</h5>
     <div class="row"><label class="k">투명도</label><input type="range" class="sOp" min="40" max="100" step="5"><span class="v sOpV"></span></div>
-    <div class="row"><label class="k">깔리는 곳</label><select class="sPin"><option value="desktop">아이콘 뒤 (바탕화면 그림처럼)</option><option value="bottom">맨 아래 창 (클릭 가능)</option></select></div>
+    <div class="row"><label class="k">깔리는 방식</label><select class="sPin"><option value="bottom">바탕화면 그림 (기본)</option><option value="desktop">아이콘 뒤 (시험 중)</option></select></div>
     <div class="row"><label class="k">자동 실행</label><label><input type="checkbox" class="sAuto"> 윈도우 켜질 때 같이 켜기</label></div>
   </div>
   <h5>계정·연결</h5>
@@ -556,7 +556,7 @@ async function pull(full){
     if(full){const n={};Object.keys(PEND).forEach(k=>n[k]=PEND[k]);M=n}
     rows.forEach(r=>{if(!(r.day in PEND))M[r.day]=r.data;if(r.updated_at>LAST)LAST=r.updated_at});
     keepLocal();lastOk=new Date();lastErr='';
-    if(!cal.editing())cal.render();if(!Object.keys(PEND).length)st('ok');
+    if((rows.length||full)&&!cal.editing())cal.render();if(!Object.keys(PEND).length)st('ok');
   }catch(e){handleErr(e)}finally{pulling=false}
 }
 function showLogin(m){py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
@@ -626,19 +626,26 @@ $('edit').addEventListener('mousedown',e=>{
 
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
 window.__dbl=(x,y)=>{try{cal.openAt(x,y)}catch(e){}};
+/* 잠자는 동안 한 번 클릭으로 깨울 수 있는 곳: 설정·새로고침·달 넘기기·오늘·이벤트 버튼 */
+window.__hitBtn=(x,y)=>{const el=document.elementFromPoint(x,y);return !!(el&&el.closest('#bar button,.mc-head [data-a],.mc-up [data-ev]'))};
 let WP=null;
 async function loadWall(){
   const p=PY();if(!p||!p.get_wallpaper)return;
   try{const w=await p.get_wallpaper();if(!w||!w.img)return;
     const im=new Image();im.onload=()=>{WP=Object.assign({},w,{iw:im.naturalWidth,ih:im.naturalHeight});document.body.classList.add('wall');document.body.style.backgroundImage=`url(${w.img})`;placeWall()};im.src=w.img}catch(e){}
 }
+let lastWall='';
 async function placeWall(){
   if(!WP)return;let q;try{q=await PY().get_pos()}catch(e){return}if(!q)return;
+  const sig=q.x+','+q.y+','+q.scale;if(sig===lastWall)return;lastWall=sig;
   const sc=Math.max(WP.sw/WP.iw,WP.sh/WP.ih),dw=WP.iw*sc,dh=WP.ih*sc,ox=WP.sx+(WP.sw-dw)/2,oy=WP.sy+(WP.sh-dh)/2,k=q.scale||1;
   document.body.style.backgroundSize=`${dw/k}px ${dh/k}px`;document.body.style.backgroundPosition=`${(ox-q.x)/k}px ${(oy-q.y)/k}px`;
 }
-window.addEventListener('pywebviewready',()=>{setTimeout(loadWall,600);setInterval(placeWall,3000);setInterval(loadWall,10*60*1000)});
+window.addEventListener('pywebviewready',()=>{setTimeout(loadWall,600);setInterval(placeWall,4000)});
 window.__wall=()=>{loadWall()};
+/* 바탕화면 아이콘을 달력 위로 끌어와도 복사되지 않게 */
+['dragenter','dragover'].forEach(t=>window.addEventListener(t,e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='none'},true));
+window.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation()},true);
 function maybePin(){
   if(!isDesk())return;
   if($('edit').classList.contains('on')||$('pwBox').classList.contains('on')||$('login').classList.contains('on')||cal.busy())return;
