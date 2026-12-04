@@ -98,7 +98,8 @@ body.desk{user-select:none}
   <div class="dk" style="flex-direction:column">
     <h5>바탕화면</h5>
     <div class="row"><label class="k">투명도</label><input type="range" class="sOp" min="40" max="100" step="5"><span class="v sOpV"></span></div>
-    <div class="row"><label class="k">깔리는 방식</label><select class="sPin"><option value="bottom">바탕화면 그림 (기본)</option><option value="desktop">아이콘 뒤 (시험 중)</option></select></div>
+    <div class="row"><label class="k">깔리는 방식</label><select class="sPin"><option value="auto">아이콘 뒤 (아이콘이 달력 위에 보임)</option><option value="bottom">맨 아래 창 (아이콘이 가려짐)</option></select></div>
+    <div class="row"><label class="k"></label><button class="sm sRedo">아이콘 뒤 다시 맞추기</button><span class="v sHow" style="width:auto;flex:1;text-align:left;font-size:11px"></span></div>
     <div class="row"><label class="k">자동 실행</label><label><input type="checkbox" class="sAuto"> 윈도우 켜질 때 같이 켜기</label></div>
   </div>
   <h5>계정·연결</h5>
@@ -117,7 +118,7 @@ const KIND={birth:['🎂','생일'],anniv:['💍','기념일'],event:['📌','�
 const REP={none:'한 번만',week:'매주',month:'매달',year:'매년'};
 const MODES=[['month','한 달'],['month2','두 달'],['w1','1주'],['w2','2주'],['w3','3주'],['w4','4주'],['w5','5주'],['w6','6주']];
 const FONTS=[['Malgun Gothic','맑은 고딕'],['NanumGothic','나눔고딕'],['NanumSquare','나눔스퀘어'],['NanumMyeongjo','나눔명조'],['Gulim','굴림'],['Dotum','돋움'],['Batang','바탕'],['Gungsuh','궁서'],['sans-serif','기본(핸드폰 글꼴)']];
-const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#04335e',fg:'#ffffff',ca:0.55,bul:true};
+const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',ca:0.55,bul:true};
 function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 const CSS=`
 .mc{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;color:var(--fg);font-family:var(--ff),"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -138,7 +139,7 @@ const CSS=`
 .mc-up span.td{background:rgba(255,128,128,.3);border-color:#ff9a9a;font-weight:700}
 .mc-wd{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;font-weight:700;text-align:center;background:var(--wdc);border:1px solid var(--line);border-bottom:0;padding:3px 0}
 .mc-wd div{border-left:1px solid var(--line)}.mc-wd div:first-child{border-left:0}
-.mc-wd .su{color:#ff8a8a}
+.mc-wd .su{color:#ff2b2b}
 .mc-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:0 0 8px 8px;overflow:hidden;min-height:0}
 .mc-d{background:var(--wkc);text-shadow:0 1px 1px rgba(0,0,0,.35);padding:3px 5px;overflow:hidden;cursor:default;display:flex;flex-direction:column;min-height:0;position:relative}
 .mc-d.we{background:var(--wec)}
@@ -147,10 +148,10 @@ const CSS=`
 .mc-d.today{box-shadow:inset 0 0 0 2px #ff4d4d}
 .mc-d.sel{box-shadow:inset 0 0 0 3px #ffe066}
 .mc-n{font-size:calc(var(--fs) - 1px);font-weight:700;display:flex;gap:4px;align-items:baseline;white-space:nowrap;min-width:0;position:relative}
-.mc-n small{font-weight:700;font-size:11px;overflow:hidden;text-overflow:ellipsis;color:#ffc233}
+.mc-n small{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis;color:#ffd400;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 1px rgba(0,0,0,.9)}
 .mc-n .lu{margin-left:auto;font-weight:400;font-size:10px;opacity:.7}
 .mc-n .lu.l1{opacity:1;color:#ffe066;font-weight:700}
-.mc-d.red .mc-n>span:first-child{color:#ff8a8a}
+.mc-d.red .mc-n>span:first-child{color:#ff2b2b;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .mc-d.today .mc-n>span:first-child{background:#ff4d4d;color:#fff;border-radius:9px;padding:0 6px}
 .mc-evs{border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:1px;margin-bottom:1px;position:relative}
 .mc-ev{font-size:calc(var(--fs) - 1px);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
@@ -240,7 +241,7 @@ function evDesc(ev){
   if(ev.alarm)s+=` · 🔔 ${ev.pre?ev.pre+'일 전 ':''}${ev.alarm}`;
   return s;
 }
-function loadCfg(k){let c={};try{c=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}c=Object.assign({},DEF,c);if(c.mode==='weeks')c.mode='w'+(c.weeks||4);return c}
+function loadCfg(k){let c={};try{c=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}c=Object.assign({},DEF,c);if(c.mode==='weeks')c.mode='w'+(c.weeks||4);if(c.we==='#04335e')c.we=DEF.we;return c}
 
 function MyCal(host,store,opt){
   opt=opt||{};
@@ -263,7 +264,7 @@ function MyCal(host,store,opt){
   const grid=root.querySelector('.mc-grid');
   function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
   function applyVars(){const s=root.style,a=+cfg.ca;s.setProperty('--fs',cfg.fs+'px');s.setProperty('--lh',cfg.lh);s.setProperty('--ff',`"${cfg.ff}"`);s.setProperty('--fg',cfg.fg);
-    s.setProperty('--wkc',rgba(cfg.wk,a));s.setProperty('--wec',rgba(cfg.we,Math.min(1,a+0.15)));s.setProperty('--hdc',rgba(cfg.wk,Math.min(1,a+0.1)));s.setProperty('--wdc',rgba(cfg.we,Math.min(1,a+0.25)));s.setProperty('--line','rgba(170,225,255,.55)');s.setProperty('--wk',cfg.wk);s.setProperty('--we',cfg.we);if(opt.onTheme)opt.onTheme(cfg)}
+    s.setProperty('--wkc',rgba(cfg.wk,a));s.setProperty('--wec',rgba(cfg.we,Math.min(1,a+0.3)));s.setProperty('--hdc',rgba(cfg.wk,Math.min(1,a+0.1)));s.setProperty('--wdc',rgba(cfg.we,Math.min(1,a+0.25)));s.setProperty('--line','rgba(170,225,255,.55)');s.setProperty('--wk',cfg.wk);s.setProperty('--we',cfg.we);if(opt.onTheme)opt.onTheme(cfg)}
   function nWeeks(){return /^w\d$/.test(cfg.mode)?+cfg.mode[1]:0}
   function startDay(){
     if(nWeeks()){const d=new Date(base);d.setDate(d.getDate()-d.getDay());return d}
@@ -596,7 +597,9 @@ function buildSettings(box){
   q('.sOut').onclick=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sQuit').onclick=()=>py('quit');
   if(isDesk()){
-    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=g.pin||'desktop'});
+    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=g.pin==='bottom'?'bottom':'auto';
+      q('.sHow').textContent=g.pin==='bottom'?'':g.how==='none'?'이 PC에선 아이콘 뒤가 안 돼요':g.how?'아이콘 뒤 연결됨':'완료를 누르면 맞춰요'});
+    q('.sRedo').onclick=()=>{py('redetect');q('.sPin').value='auto';q('.sHow').textContent='다른 창을 내려 두고 완료를 누르세요'};
     q('.sOp').oninput=e=>{q('.sOpV').textContent=e.target.value+'%';py('set_opacity',+e.target.value)};
     q('.sAuto').onchange=e=>py('set_autostart',e.target.checked);
     q('.sPin').onchange=e=>py('set_pin_mode',e.target.value);
