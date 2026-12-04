@@ -12,6 +12,22 @@ body{background:#0a4f8f linear-gradient(160deg,#06294d 0%,#0a5fa8 55%,#0b7fd0 10
 body.wall{background-repeat:no-repeat;background-attachment:scroll}
 body.desk{user-select:none}
 #wrap{height:100%;display:flex;flex-direction:column}
+#ed2{display:none}
+html.editor body{background:#fff!important;color:#111}
+html.editor #wrap,html.editor .ov{display:none!important}
+html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:10px 12px 8px;background:#fff;border:1px solid #c9d2e3;font-family:"Malgun Gothic",sans-serif}
+#ed2 .h{display:flex;align-items:center;gap:8px;margin-bottom:8px;user-select:none}
+#ed2 .h i{width:4px;height:18px;border-radius:2px;background:#1e88e5}
+#ed2 .h b{font-size:15px}
+#ed2 .h small{font-size:11px;color:#8a8f9c}#ed2 .h small.hol{color:#d9342b}
+#ed2 .h button{margin-left:auto;border:1px solid #c9d2e3;background:#fff;border-radius:6px;width:30px;height:28px;font-size:16px;cursor:pointer}
+#ed2 .h button:hover{background:#eef3fb}
+#ed2 textarea{flex:1;resize:none;border:1px solid #e3e6ee;border-radius:7px;padding:8px;font-family:"Malgun Gothic",sans-serif;font-size:14px;line-height:1.45;outline:none;color:#111}
+#ed2 textarea:focus{border-color:#1e88e5}
+#ed2 .rw{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:#6b7385;user-select:none}
+#ed2 .rw em{font-style:normal;width:40px}
+#ed2 .sw{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa3b5;cursor:pointer;padding:0}
+#ed2 .sw.on{box-shadow:0 0 0 3px #1e88e5}
 #bar{height:22px;flex:none;background:rgba(0,30,60,.35);color:#fff;font-size:12px;display:flex;align-items:center;padding:0 6px 0 10px;gap:8px}
 #bar .t{flex:1;display:flex;align-items:center;gap:6px;height:100%;min-width:0;white-space:nowrap;overflow:hidden}
 #st{display:inline-flex;align-items:center;gap:5px;font-size:11px;opacity:.95}
@@ -52,7 +68,12 @@ body.desk{user-select:none}
 #edit .tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#ffe066;color:#3a2f00;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
 @media (max-width:700px){#host{padding:6px}}
 </style></head>
-<body><div id="wrap">
+<body><script>if(/[?&]mode=editor/.test(location.search))document.documentElement.classList.add('editor')</script>
+<div id="ed2"><div class="h"><i></i><b id="e2d"></b><small id="e2s"></small><button id="e2ok" title="저장하고 닫기">✓</button></div>
+  <textarea id="e2t" lang="ko" spellcheck="false" placeholder="일정·메모를 적으세요"></textarea>
+  <div class="rw"><em>글자색</em><span id="e2c"></span></div>
+  <div class="rw"><em>칸 강조</em><span id="e2b"></span></div></div>
+<div id="wrap">
 <div id="bar"><span class="t">📅 내 일정 <span id="st"><i></i><span id="stt"></span></span></span>
   <div class="r"><button id="bRe" title="지금 다시 맞추기">⟳</button><button id="bCfg" title="설정">⚙</button></div></div>
 <div id="host"></div>
@@ -488,6 +509,7 @@ window.MyCal=MyCal;
 const SUPA={url:'https://qbempbldglsplueoaasu.supabase.co',key:'sb_publishable_SGlGTgma8qrGR2BfrMnSww_Xsz0STvj'};
 const T='my_calendar';
 const $=id=>document.getElementById(id);
+const EDITOR=document.documentElement.classList.contains('editor');
 const PY=()=>window.pywebview&&window.pywebview.api;
 const isDesk=()=>!!PY();
 function py(fn,...a){const p=PY();if(p&&p[fn])try{return p[fn](...a)}catch(e){}}
@@ -558,7 +580,7 @@ async function pull(full){
     keepLocal();lastOk=new Date();lastErr='';
     const changed=JSON.stringify(M)!==was;
     if((rows.length||full)&&!cal.editing())cal.render();
-    if(changed)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
+    if(changed&&!EDITOR)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
   }catch(e){handleErr(e)}finally{pulling=false}
 }
 function showLogin(m){py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
@@ -569,7 +591,7 @@ $('lgBtn').onclick=async()=>{
   catch(e){$('lgErr').textContent='로그인하지 못했어요. 이메일·비밀번호를 확인해 주세요.'}};
 $('lgPw').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
 
-const cal=MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true,
+const cal=EDITOR?{editing:()=>true,busy:()=>false,render(){},close(){},closeAll(){},checkAlarms(){},openAt(){},setCfg(){},cfg:{}}:MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true,
   onAlarm:on=>py('alarm',!!on),
   onOpen:()=>py('set_korean'),
   });
@@ -629,6 +651,9 @@ $('edit').addEventListener('mousedown',e=>{
 
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
 window.__dbl=(x,y)=>{try{cal.openAt(x,y)}catch(e){}};
+/* 바탕화면에서 더블클릭한 자리의 날짜와 칸 위치 (작은 편집창을 그 옆에 띄우려고) */
+window.__dateAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.mc-d');if(!c)return null;const r=c.getBoundingClientRect();return {d:c.dataset.d,l:r.left,t:r.top,w:r.width,h:r.height,vw:innerWidth}};
+window.__reloadLocal=()=>{loadLocal();if(!cal.editing())cal.render();return true};
 /* 잠자는 동안 한 번 클릭으로 깨울 수 있는 곳: 설정·새로고침·달 넘기기·오늘·이벤트 버튼 */
 /* 바탕화면 그림용: 지금 달력 모습을 그림(RGBA)으로 만들어 돌려줌 */
 window.__snapshot=async(W,H)=>{
@@ -660,7 +685,7 @@ async function placeWall(){
   const sc=Math.max(WP.sw/WP.iw,WP.sh/WP.ih),dw=WP.iw*sc,dh=WP.ih*sc,ox=WP.sx+(WP.sw-dw)/2,oy=WP.sy+(WP.sh-dh)/2,k=q.scale||1;
   document.body.style.backgroundSize=`${dw/k}px ${dh/k}px`;document.body.style.backgroundPosition=`${(ox-q.x)/k}px ${(oy-q.y)/k}px`;
 }
-window.addEventListener('pywebviewready',()=>{setTimeout(loadWall,600);setInterval(placeWall,4000)});
+window.addEventListener('pywebviewready',()=>{if(EDITOR)return;setTimeout(loadWall,600);setInterval(placeWall,4000)});
 window.__wall=()=>{loadWall()};
 /* 바탕화면 아이콘을 달력 위로 끌어와도 복사되지 않게 */
 ['dragenter','dragover'].forEach(t=>window.addEventListener(t,e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='none'},true));
@@ -670,7 +695,7 @@ function maybePin(){
   if($('edit').classList.contains('on')||$('pwBox').classList.contains('on')||$('login').classList.contains('on')||cal.busy())return;
   py('pin');
 }
-window.addEventListener('blur',()=>{if(!isDesk())return;$('pwBox').classList.remove('on');cal.closeAll();setTimeout(maybePin,80)});
+window.addEventListener('blur',()=>{if(!isDesk()||EDITOR)return;$('pwBox').classList.remove('on');cal.closeAll();setTimeout(maybePin,80)});
 
 window.addEventListener('focus',()=>pull(false));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull(false);cal.checkAlarms()}});
@@ -678,7 +703,37 @@ window.addEventListener('resize',()=>{if(!cal.editing())cal.render()});
 setInterval(()=>pull(false),20000);
 /* 날짜가 바뀌면(자정) 오늘 표시를 옮기고 바탕화면 그림도 새로 */
 let dayKey=new Date().toDateString();
-setInterval(()=>{const d=new Date().toDateString();if(d!==dayKey){dayKey=d;if(!cal.editing())cal.render();setTimeout(()=>py('refresh'),400)}},60000);
+setInterval(()=>{const d=new Date().toDateString();if(d!==dayKey&&!EDITOR){dayKey=d;if(!cal.editing())cal.render();setTimeout(()=>py('refresh'),400)}},60000);
 setInterval(()=>{LAST='';pull(true)},10*60*1000);
-if(!SES)showLogin();else{st('saving','확인 중…');pull(true)}
+if(EDITOR){
+  /* ---------- 작은 편집창 (바탕화면에서 날짜를 더블클릭하면 그 옆에 뜸) ---------- */
+  const NC=['','#ffe066','#ff9a9a','#8ce99a','#7cc4ff','#ffb35c'],NB=['','rgba(255,224,102,.35)','rgba(255,128,128,.38)','rgba(140,233,154,.32)','rgba(124,196,255,.38)'];
+  const WDn=['일','월','화','수','목','금','토'];
+  let e2={k:null,c:'',b:'',orig:''};
+  $('e2c').innerHTML=NC.map(c=>`<button class="sw" data-c="${c}" style="background:${c||'#fff'}"></button>`).join(' ');
+  $('e2b').innerHTML=NB.map(c=>`<button class="sw" data-b="${c}" style="background:${c?`linear-gradient(${c},${c}),#0a8ee6`:'linear-gradient(135deg,#fff 45%,#d9342b 46%,#d9342b 54%,#fff 55%)'}"></button>`).join(' ');
+  const paint=()=>{document.querySelectorAll('#ed2 [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===e2.c));document.querySelectorAll('#ed2 [data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===e2.b))};
+  document.getElementById('ed2').addEventListener('mousedown',e=>{const t=e.target.closest('.sw');if(!t)return;e.preventDefault();if(t.dataset.c!==undefined)e2.c=t.dataset.c;else e2.b=t.dataset.b;paint();$('e2t').focus()});
+  window.openDay=k=>{
+    loadLocal();const v=M[k]||{};const [y,m,d]=k.split('-').map(Number);
+    e2={k,c:v.c||'',b:v.b||'',orig:JSON.stringify({t:v.t||'',c:v.c||'',b:v.b||''})};
+    $('e2d').textContent=`${y}년 ${m}월 ${d}일 (${WDn[new Date(y,m-1,d).getDay()]})`;
+    const hol=MyCal.holName?MyCal.holName(k):'',L=MyCal.lunar?MyCal.lunar(k):null;
+    $('e2s').textContent=hol||(L?`음 ${L.leap?'윤':''}${L.m}.${L.d}`:'');$('e2s').className=hol?'hol':'';
+    $('e2t').value=v.t||'';paint();
+    setTimeout(()=>{$('e2t').focus();$('e2t').setSelectionRange($('e2t').value.length,$('e2t').value.length)},30);
+    return true;
+  };
+  function e2save(){
+    if(!e2.k)return false;const k=e2.k;e2.k=null;
+    const t=$('e2t').value.replace(/\s+$/,'');const n={t};if(t&&e2.c)n.c=e2.c;if(e2.b)n.b=e2.b;
+    const changed=JSON.stringify({t:n.t,c:n.c||'',b:n.b||''})!==e2.orig;
+    if(changed)store.set(k,n);
+    return changed;
+  }
+  window.__e2close=()=>{if(!e2.k)return false;const ch=e2save();py('editor_done',ch);return true};
+  $('e2ok').onclick=()=>window.__e2close();
+  $('e2t').addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&e.ctrlKey)){e.preventDefault();window.__e2close()}});
+  window.addEventListener('blur',()=>{setTimeout(()=>{if(!document.hasFocus())window.__e2close()},60)});
+}else if(!SES)showLogin();else{st('saving','확인 중…');pull(true)}
 </script></body></html>
