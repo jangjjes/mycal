@@ -98,8 +98,7 @@ body.desk{user-select:none}
   <div class="dk" style="flex-direction:column">
     <h5>바탕화면</h5>
     <div class="row"><label class="k">투명도</label><input type="range" class="sOp" min="40" max="100" step="5"><span class="v sOpV"></span></div>
-    <div class="row"><label class="k">깔리는 방식</label><select class="sPin"><option value="auto">아이콘 뒤 (아이콘이 달력 위에 보임)</option><option value="bottom">맨 아래 창 (아이콘이 가려짐)</option></select></div>
-    <div class="row"><label class="k"></label><button class="sm sRedo">아이콘 뒤 다시 맞추기</button><span class="v sHow" style="width:auto;flex:1;text-align:left;font-size:11px"></span></div>
+    <div class="row"><label class="k">깔리는 방식</label><select class="sPin"><option value="image">바탕화면 그림 (아이콘이 위에 보임)</option><option value="bottom">맨 아래 창 (아이콘이 가려짐)</option></select></div>
     <div class="row"><label class="k">자동 실행</label><label><input type="checkbox" class="sAuto"> 윈도우 켜질 때 같이 켜기</label></div>
   </div>
   <h5>계정·연결</h5>
@@ -553,11 +552,13 @@ async function pull(full){
     if(Object.keys(PEND).length)await push();
     let q=T+'?select=day,data,updated_at&order=updated_at.asc&limit=10000';
     if(!full&&LAST)q+='&updated_at=gt.'+encodeURIComponent(LAST);
-    const rows=await api('GET',q)||[];
+    const rows=await api('GET',q)||[];const was=JSON.stringify(M);
     if(full){const n={};Object.keys(PEND).forEach(k=>n[k]=PEND[k]);M=n}
     rows.forEach(r=>{if(!(r.day in PEND))M[r.day]=r.data;if(r.updated_at>LAST)LAST=r.updated_at});
     keepLocal();lastOk=new Date();lastErr='';
-    if((rows.length||full)&&!cal.editing())cal.render();if(!Object.keys(PEND).length)st('ok');
+    const changed=JSON.stringify(M)!==was;
+    if((rows.length||full)&&!cal.editing())cal.render();
+    if(changed)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
   }catch(e){handleErr(e)}finally{pulling=false}
 }
 function showLogin(m){py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
@@ -597,9 +598,7 @@ function buildSettings(box){
   q('.sOut').onclick=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sQuit').onclick=()=>py('quit');
   if(isDesk()){
-    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=g.pin==='bottom'?'bottom':'auto';
-      q('.sHow').textContent=g.pin==='bottom'?'':g.how==='none'?'이 PC에선 아이콘 뒤가 안 돼요':g.how?'아이콘 뒤 연결됨':'완료를 누르면 맞춰요'});
-    q('.sRedo').onclick=()=>{py('redetect');q('.sPin').value='auto';q('.sHow').textContent='다른 창을 내려 두고 완료를 누르세요'};
+    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=g.pin==='bottom'?'bottom':'image'});
     q('.sOp').oninput=e=>{q('.sOpV').textContent=e.target.value+'%';py('set_opacity',+e.target.value)};
     q('.sAuto').onchange=e=>py('set_autostart',e.target.checked);
     q('.sPin').onchange=e=>py('set_pin_mode',e.target.value);
@@ -630,6 +629,7 @@ $('edit').addEventListener('mousedown',e=>{
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
 window.__dbl=(x,y)=>{try{cal.openAt(x,y)}catch(e){}};
 /* 잠자는 동안 한 번 클릭으로 깨울 수 있는 곳: 설정·새로고침·달 넘기기·오늘·이벤트 버튼 */
+window.__sleepNow=()=>{if(['login','pwBox','edit'].some(id=>$(id).classList.contains('on')))return false;cal.closeAll();return true};
 window.__hitBtn=(x,y)=>{const el=document.elementFromPoint(x,y);return !!(el&&el.closest('#bar button,.mc-head [data-a],.mc-up [data-ev]'))};
 let WP=null;
 async function loadWall(){
@@ -660,6 +660,9 @@ window.addEventListener('focus',()=>pull(false));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull(false);cal.checkAlarms()}});
 window.addEventListener('resize',()=>{if(!cal.editing())cal.render()});
 setInterval(()=>pull(false),20000);
+/* 날짜가 바뀌면(자정) 오늘 표시를 옮기고 바탕화면 그림도 새로 */
+let dayKey=new Date().toDateString();
+setInterval(()=>{const d=new Date().toDateString();if(d!==dayKey){dayKey=d;if(!cal.editing())cal.render();setTimeout(()=>py('refresh'),400)}},60000);
 setInterval(()=>{LAST='';pull(true)},10*60*1000);
 if(!SES)showLogin();else{st('saving','확인 중…');pull(true)}
 </script></body></html>
