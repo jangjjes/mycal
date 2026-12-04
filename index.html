@@ -343,7 +343,7 @@ function MyCal(host,store,opt){
     const evs=EV().filter(e=>occurs(e,k));
     const el=document.createElement('div');el.className='mc-pop mc-ed';
     el.innerHTML=`<h4>${m}월 ${d}일 (${w})${hol?`<small style="color:#d9342b;font-weight:400">${hol}</small>`:''}${L?`<small style="font-weight:400;color:#8a8f9c;font-size:11px">음 ${L.leap?'윤':''}${L.m}.${L.d}</small>`:''}<span>바깥 누르면 저장</span><button class="mc-b pri" data-x="done" style="padding:2px 9px">완료</button></h4>
-      <textarea spellcheck="false" placeholder="일정·메모를 적으세요 (Enter로 줄바꿈)"></textarea>
+      <textarea spellcheck="false" lang="ko" inputmode="text" placeholder="일정·메모를 적으세요 (Enter로 줄바꿈)"></textarea>
       <div class="mc-row"><em>글자색</em>${NOTE_C.map(c=>`<button class="mc-sw" data-c="${c}" style="background:${c||'#fff'}"></button>`).join('')}</div>
       <div class="mc-row"><em>칸 강조</em>${NOTE_B.map(c=>`<button class="mc-sw ${c?'mcdk':'none'}" data-b="${c}" style="${c?`background:linear-gradient(${c},${c}),#0a8ee6`:''}"></button>`).join('')}
         <span class="mc-sp"></span><button class="mc-b" data-x="clr">비우기</button></div>
@@ -370,7 +370,7 @@ function MyCal(host,store,opt){
     else{left=C.right-R.left+6;if(left+W>R.width)left=C.left-R.left-W-6;if(left<0)left=Math.max(0,(R.width-W)/2);top=C.top-R.top}
     if(top+H>R.height)top=Math.max(0,R.height-H);
     el.style.left=left+'px';el.style.top=top+'px';
-    setTimeout(()=>{if(ed){ed.ta.focus();ed.ta.setSelectionRange(ed.ta.value.length,ed.ta.value.length)}},0);
+    setTimeout(()=>{if(ed){ed.ta.focus();ed.ta.setSelectionRange(ed.ta.value.length,ed.ta.value.length);if(opt.onOpen)opt.onOpen()}},0);
   }
   function close(){
     if(!ed)return;const e=ed;ed=null;
@@ -571,6 +571,7 @@ $('lgPw').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
 
 const cal=MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true,
   onAlarm:on=>py('alarm',!!on),
+  onOpen:()=>py('set_korean'),
   });
 $('bRe').onclick=()=>{LAST='';st('saving','확인 중…');pull(true)};
 
