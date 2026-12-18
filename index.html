@@ -180,11 +180,11 @@ const CSS=`
 .mc-t::-webkit-scrollbar{width:12px}.mc-t::-webkit-scrollbar-thumb{background:rgba(255,255,255,.55);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 .mc-t::-webkit-scrollbar-track{background:rgba(0,0,0,.15);border-radius:6px}
 .mc-pop{position:absolute;z-index:50;background:#fff;color:#1d2433;border:1px solid #cfd5e2;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-.mc-ed{width:300px}
+.mc-ed{width:360px;max-width:calc(100% - 8px);box-sizing:border-box}
 .mc-pop h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .mc-ed h4 span{margin-left:auto;font-weight:400;font-size:11px;color:#8a8f9c}
 .mc-ed h4:before{content:'';width:4px;height:16px;border-radius:2px;background:#1e88e5;display:inline-block}
-.mc-ed textarea{width:100%;height:170px;resize:vertical;border:1px solid #e3e6ee;border-radius:7px;padding:8px;font-family:var(--ff),"Malgun Gothic",sans-serif;font-size:var(--fs);line-height:var(--lh);outline:none;background:#fff;color:#111;user-select:text}
+.mc-ed textarea{width:100%;height:240px;resize:vertical;border:1px solid #e3e6ee;border-radius:7px;padding:8px;font-family:var(--ff),"Malgun Gothic",sans-serif;font-size:var(--fs);line-height:var(--lh);outline:none;background:#fff;color:#111;user-select:text}
 .mc-ed textarea:focus{border-color:#1e88e5}
 .mc-row{display:flex;gap:5px;align-items:center;margin-top:7px;font-size:12px;color:#6b7385;flex-wrap:wrap}
 .mc-row>em{font-style:normal;width:46px;flex:none}
@@ -201,7 +201,7 @@ const CSS=`
 .mc-f input[type=text]{flex:1;min-width:0}
 .mc-al{left:50%;top:25%;transform:translateX(-50%);width:320px;max-width:calc(100% - 8px);z-index:70;border:2px solid #d9342b}
 .mc-al .it{font-size:15px;font-weight:700;margin:8px 0}.mc-al .it small{display:block;font-weight:400;font-size:12px;color:#6b7385}
-@media (max-width:700px){.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
+@media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 2px)}.mc-ev{font-size:calc(var(--fs) - 3px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
 function p2(n){return String(n).padStart(2,'0')}
 function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -367,7 +367,7 @@ function MyCal(host,store,opt){
       <textarea spellcheck="false" lang="ko" inputmode="text" placeholder="일정·메모를 적으세요 (Enter로 줄바꿈)"></textarea>
       <div class="mc-row"><em>글자색</em>${NOTE_C.map(c=>`<button class="mc-sw" data-c="${c}" style="background:${c||'#fff'}"></button>`).join('')}</div>
       <div class="mc-row"><em>칸 강조</em>${NOTE_B.map(c=>`<button class="mc-sw ${c?'mcdk':'none'}" data-b="${c}" style="${c?`background:linear-gradient(${c},${c}),#0a8ee6`:''}"></button>`).join('')}
-        <span class="mc-sp"></span><button class="mc-b" data-x="clr">비우기</button></div>
+        <span class="mc-sp"></span><button class="mc-b" data-x="undo" style="display:none">↺ 되돌리기</button><button class="mc-b" data-x="clr">전체 삭제</button></div>
       <div class="mc-edev">${evs.map(e=>`<div data-ev="${e.id}">${KIND[e.kind||'event'][0]} ${esc(e.title)} <span style="color:#8a8f9c">${esc(evDesc(e))}</span></div>`).join('')}</div>
       <div class="mc-row"><button class="mc-b" data-x="addev" style="width:100%">＋ 이 날 생일·기념일·알림 추가</button></div>`;
     root.appendChild(el);
@@ -376,18 +376,22 @@ function MyCal(host,store,opt){
     const paint=()=>{el.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===ed.c));el.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===ed.b));
       };
     paint();
+    /* 2026-12-18 [전체 삭제] 뒤 [되돌리기] — 닫은 뒤 다시 열어도 그날 칸이 비어 있으면 되살릴 수 있게 */
+    const undoShow=on=>{const u=el.querySelector('[data-x=undo]'),c=el.querySelector('[data-x=clr]');if(u)u.style.display=on?'':'none';if(c)c.style.display=on?'none':''};
+    try{const l=JSON.parse(localStorage.getItem(CK+'_lastclr')||'null');if(l&&l.d===k&&!(v.t||'').trim())undoShow(true)}catch(x){}
     el.addEventListener('click',e=>{const t=e.target.closest('button,[data-ev]');if(!t)return;
       if(t.dataset.c!==undefined){ed.c=t.dataset.c;paint();ed.ta.focus()}
       else if(t.dataset.b!==undefined){ed.b=t.dataset.b;paint();ed.ta.focus()}
       else if(t.dataset.x==='done'){justClosed=Date.now();close()}
-      else if(t.dataset.x==='clr'){ed.ta.value='';ed.c='';ed.b='';paint();ed.ta.focus()}
+      else if(t.dataset.x==='clr'){if(!ed.ta.value&&!ed.c&&!ed.b)return;ed.undo={t:ed.ta.value,c:ed.c,b:ed.b};try{localStorage.setItem(CK+'_lastclr',JSON.stringify({d:k,t:ed.ta.value,c:ed.c,b:ed.b}))}catch(x){}ed.ta.value='';ed.c='';ed.b='';paint();undoShow(true);ed.ta.focus()}
+      else if(t.dataset.x==='undo'){let u=ed.undo;if(!u){try{const l=JSON.parse(localStorage.getItem(CK+'_lastclr')||'null');if(l&&l.d===k)u=l}catch(x){}}if(!u)return;ed.ta.value=u.t||'';ed.c=u.c||'';ed.b=u.b||'';ed.undo=null;try{localStorage.removeItem(CK+'_lastclr')}catch(x){}paint();undoShow(false);ed.ta.focus()}
       else if(t.dataset.x==='addev'){close();openPan(null,{date:k})}
       else if(t.dataset.ev){const id=t.dataset.ev;close();openPan(id)}});
     ed.ta.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&e.ctrlKey)){e.preventDefault();close()}});
     grid.querySelectorAll('.mc-d.sel').forEach(x=>x.classList.remove('sel'));cell.classList.add('sel');
-    const R=root.getBoundingClientRect(),C=cell.getBoundingClientRect(),W=300,H=el.offsetHeight||320;
+    const R=root.getBoundingClientRect(),C=cell.getBoundingClientRect(),W=Math.min(360,R.width-8),H=el.offsetHeight||390;el.style.width=W+'px';
     let left,top;
-    if(R.width<520){left=Math.max(0,(R.width-W)/2);top=4}
+    if(R.width<520){left=Math.max(0,(R.width-W)/2);top=4;const ta=el.querySelector('textarea');if(ta)ta.style.height=Math.max(240,Math.min(R.height*0.5,420))+'px'}
     else{left=C.right-R.left+6;if(left+W>R.width)left=C.left-R.left-W-6;if(left<0)left=Math.max(0,(R.width-W)/2);top=C.top-R.top}
     if(top+H>R.height)top=Math.max(0,R.height-H);
     el.style.left=left+'px';el.style.top=top+'px';
@@ -486,6 +490,9 @@ function MyCal(host,store,opt){
   setInterval(checkAlarms,20000);setTimeout(checkAlarms,3000);
 
   document.addEventListener('pointerdown',e=>{if(ed&&!ed.el.contains(e.target)){justClosed=Date.now();close()}},true);
+  /* 2026-12-18 생일·기념일·알림 창도 바깥을 누르면 저장하면서 닫기 (제목이 비어 있으면 그냥 닫기) */
+  document.addEventListener('pointerdown',e=>{if(!pan||pan.contains(e.target))return;if(e.target.closest&&e.target.closest('.mc-pop'))return;
+    const sv=pan.querySelector('[data-x=save]'),tt=pan.querySelector('#mfT');if(sv&&tt&&tt.value.trim())sv.click();justClosed=Date.now();closePan()},true);
   if(opt.closeOnBlur)window.addEventListener('blur',()=>close());
 
   me.render=render;me.close=()=>{close()};me.closeAll=()=>{close();closePan()};
