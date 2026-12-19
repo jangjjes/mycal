@@ -54,6 +54,44 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
 .box .note{color:#8a8f9c;font-size:11px;margin-top:8px;line-height:1.5}
 .box .info{font-size:11px;color:#6b7385;background:#f6f7fb;border-radius:7px;padding:8px;line-height:1.6;word-break:break-all}
 .dk{display:none}body.desk .dk{display:flex}body.desk .web{display:none}
+/* 설정 화면 (2026-12-18 새 모양: 묶음 카드 · 누르는 버튼 · 켜고 끄는 스위치) */
+.box .sg{background:#f6f8fc;border:1px solid #e6eaf3;border-radius:12px;padding:10px 12px 12px;margin:0 0 10px;display:flex;flex-direction:column}
+.box .sg.dk{display:none}body.desk .box .sg.dk{display:flex}
+.box .sg h5{margin:0 0 6px;padding:0;border:0;font-size:13px;color:#1d2433}
+.box .lb{font-size:11.5px;color:#7a8296;margin:6px 0 5px}
+.box .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.box .chips.two{grid-template-columns:1fr 1fr}
+.box .chips.three{grid-template-columns:1fr 1fr 1fr}
+.box .chips button{border:1px solid #d5dbe8;background:#fff;border-radius:9px;padding:8px 2px;font:inherit;font-size:12.5px;color:#39425a;cursor:pointer;line-height:1.3}
+.box .chips button small{display:block;font-size:10px;color:#8a93a8}
+.box .chips button.on{background:#1f2f56;border-color:#1f2f56;color:#fff;font-weight:700}
+.box .chips button.on small{color:#c9d3ee}
+.box .sw2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0 1px;cursor:pointer;color:#39425a}
+.box .sw2 input{position:absolute;opacity:0;width:0;height:0}
+.box .sw2 i{flex:none;width:40px;height:23px;border-radius:12px;background:#c9cfdc;position:relative;transition:background .15s}
+.box .sw2 i:after{content:"";position:absolute;left:2px;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.box .sw2 input:checked+i{background:#2f6df6}
+.box .sw2 input:checked+i:after{left:19px}
+.box .sw2 input:focus-visible+i{outline:2px solid #2f6df6;outline-offset:2px}
+.box .sg .row{margin:6px 0}
+.box .sg .row label.k{width:62px}
+.box .stp{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid #d5dbe8;background:#fff;font:inherit;font-size:15px;line-height:1;color:#39425a;cursor:pointer;padding:0}
+.box .stp:active{background:#e9eefb}
+.box .sg .row .v{width:36px;flex:none;font-weight:700;color:#39425a;font-size:12px}
+.box .sg .row input[type=range]{min-width:0}
+.box .sg .row{gap:6px}
+.box .themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.box .themes button{border:2px solid transparent;background:none;border-radius:10px;padding:2px;cursor:pointer;font:inherit;font-size:10.5px;color:#5a637a}
+.box .themes button b{display:block;height:30px;border-radius:7px;margin-bottom:2px;border:1px solid rgba(0,0,0,.12)}
+.box .themes button.on{border-color:#2f6df6;color:#1d2433;font-weight:700}
+.box .cols{display:flex;gap:6px;margin-bottom:4px}
+.box .cols label{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d5dbe8;border-radius:9px;padding:4px 6px;font-size:12px;color:#39425a;cursor:pointer}
+.box .cols input[type=color]{width:26px;height:24px;border:0;padding:0;background:none;flex:none}
+.box .btns{display:flex;gap:8px;margin-top:8px}
+.box .ob{flex:1;border:1px solid #d5dbe8;background:#fff;border-radius:9px;padding:9px 4px;font:inherit;font-size:12.5px;color:#39425a;cursor:pointer}
+.box .ob.red{color:#c92a2a;border-color:#f0c4c4}
+.box .ob.dk{display:none}body.desk .box .ob.dk{display:block}
+.box .sg .info{background:#fff;border:1px solid #e6eaf3}
 .err{color:#d9342b;min-height:18px;font-size:12px}
 /* 바탕화면 편집 모드: 끌어서 옮기기·가장자리 끌어서 크기 */
 #edit{position:fixed;inset:0;z-index:120;display:none;background:rgba(255,255,255,.12);border:3px dashed #ffe066;cursor:move;align-items:center;justify-content:center}
@@ -104,27 +142,36 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
     <button class="pri" id="edDone">완료</button></div></div>
 
 <template id="sTpl">
-  <h5>보기</h5>
-  <div class="row"><label class="k">보기 방식</label><select class="sMode"></select></div>
-  <div class="row"><label class="k">음력</label><label><input type="checkbox" class="sLun"> 날짜에 음력 표시</label></div>
-  <h5>글씨</h5>
-  <div class="row"><label class="k">글씨체</label><select class="sFf"></select></div>
-  <div class="row"><label class="k">글씨 크기</label><input type="range" class="sFs" min="10" max="24" step="1"><span class="v sFsV"></span></div>
-  <div class="row"><label class="k">줄 간격</label><input type="range" class="sLh" min="1" max="2" step="0.05"><span class="v sLhV"></span></div>
-  <h5>색</h5>
-  <div class="row"><label class="k">평일 칸</label><input type="color" class="sWk"><label class="k" style="width:auto;margin-left:10px">주말 칸</label><input type="color" class="sWe"></div>
-  <div class="row"><label class="k">기본 글자</label><input type="color" class="sFg"><span style="flex:1"></span><button class="sm sReset">처음 색으로</button></div>
-  <div class="row"><label class="k">칸 진하기</label><input type="range" class="sCa" min="0.15" max="1" step="0.05"><span class="v sCaV"></span></div>
-  <div class="row"><label class="k">줄 앞 점</label><label><input type="checkbox" class="sBul"> 줄마다 앞에 • 붙이기</label></div>
-  <div class="dk" style="flex-direction:column">
-    <h5>바탕화면</h5>
-    <div class="row"><label class="k">투명도</label><input type="range" class="sOp" min="40" max="100" step="5"><span class="v sOpV"></span></div>
-    <div class="row"><label class="k">깔리는 방식</label><select class="sPin"><option value="image">바탕화면 그림 (아이콘이 위에 보임)</option><option value="bottom">맨 아래 창 (아이콘이 가려짐)</option></select></div>
-    <div class="row"><label class="k">자동 실행</label><label><input type="checkbox" class="sAuto"> 윈도우 켜질 때 같이 켜기</label></div>
+  <div class="sg"><h5>📅 보기</h5>
+    <div class="lb">한 번에 보이는 기간</div>
+    <select class="sMode" hidden></select><div class="chips sModeC"></div>
+    <label class="sw2"><span>날짜에 음력 표시</span><input type="checkbox" class="sLun"><i></i></label>
   </div>
-  <h5>계정·연결</h5>
-  <div class="info sInfo"></div>
-  <div class="row" style="justify-content:space-between;margin-top:10px"><button class="lnk sOut">로그아웃</button><button class="lnk dk sQuit">바탕화면 달력 끄기</button></div>
+  <div class="sg"><h5>🔤 글씨</h5>
+    <div class="row"><label class="k">글씨체</label><select class="sFf"></select></div>
+    <div class="row"><label class="k">글씨 크기</label><button class="stp" data-t="sFs" data-d="-1">−</button><input type="range" class="sFs" min="10" max="24" step="1"><button class="stp" data-t="sFs" data-d="1">＋</button><span class="v sFsV"></span></div>
+    <div class="row"><label class="k">줄 간격</label><button class="stp" data-t="sLh" data-d="-1">−</button><input type="range" class="sLh" min="1" max="2" step="0.05"><button class="stp" data-t="sLh" data-d="1">＋</button><span class="v sLhV"></span></div>
+    <label class="sw2"><span>줄마다 앞에 • 붙이기</span><input type="checkbox" class="sBul"><i></i></label>
+  </div>
+  <div class="sg"><h5>🎨 색</h5>
+    <div class="lb">색 묶음 고르기</div>
+    <div class="themes sTh"></div>
+    <div class="lb">직접 고르기</div>
+    <div class="cols"><label><input type="color" class="sWk"><span>평일 칸</span></label><label><input type="color" class="sWe"><span>주말 칸</span></label><label><input type="color" class="sFg"><span>글자</span></label></div>
+    <div class="row"><label class="k">칸 진하기</label><button class="stp" data-t="sCa" data-d="-1">−</button><input type="range" class="sCa" min="0.15" max="1" step="0.05"><button class="stp" data-t="sCa" data-d="1">＋</button><span class="v sCaV"></span></div>
+    <div class="row" style="justify-content:flex-end"><button class="sm sReset">↺ 처음 색으로</button></div>
+  </div>
+  <div class="sg dk" style="flex-direction:column"><h5>🖥 바탕화면</h5>
+    <div class="row"><label class="k">투명도</label><button class="stp" data-t="sOp" data-d="-1">−</button><input type="range" class="sOp" min="40" max="100" step="5"><button class="stp" data-t="sOp" data-d="1">＋</button><span class="v sOpV"></span></div>
+    <div class="lb">바탕화면에 놓는 방식</div>
+    <select class="sPin" hidden><option value="image">바탕화면 그림 (아이콘이 위에 보임)</option><option value="bottom">맨 아래 창 (아이콘이 가려짐)</option><option value="embed">바탕화면에 심기</option></select>
+    <div class="chips three sPinC"><button data-v="embed">바탕화면에 심기<small>새 방식 · 시험 중</small></button><button data-v="image">그림으로 넣기<small>지금까지 방식</small></button><button data-v="bottom">맨 아래 창<small>아이콘이 가려짐</small></button></div>
+    <label class="sw2"><span>윈도우 켜질 때 같이 켜기</span><input type="checkbox" class="sAuto"><i></i></label>
+  </div>
+  <div class="sg"><h5>👤 계정</h5>
+    <div class="info sInfo"></div>
+    <div class="btns"><button class="ob sOut">로그아웃</button><button class="ob red dk sQuit">바탕화면 달력 끄기</button></div>
+  </div>
 </template>
 
 <script>
@@ -201,7 +248,7 @@ const CSS=`
 .mc-f input[type=text]{flex:1;min-width:0}
 .mc-al{left:50%;top:25%;transform:translateX(-50%);width:320px;max-width:calc(100% - 8px);z-index:70;border:2px solid #d9342b}
 .mc-al .it{font-size:15px;font-weight:700;margin:8px 0}.mc-al .it small{display:block;font-weight:400;font-size:12px;color:#6b7385}
-@media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 2px)}.mc-ev{font-size:calc(var(--fs) - 3px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
+@media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
 function p2(n){return String(n).padStart(2,'0')}
 function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -530,14 +577,30 @@ const Auth={
     let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)),{status:r.status});return j},
   keep(j){this.store({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),uid:j.user?j.user.id:(SES&&SES.uid),email:j.user?j.user.email:(SES&&SES.email)})},
   async login(e,p){this.keep(await this.call('token?grant_type=password',{email:e,password:p}))},
-  async refresh(){if(!SES||!SES.refresh)throw Object.assign(new Error('no session'),{status:401});
-    try{this.keep(await this.call('token?grant_type=refresh_token',{refresh_token:SES.refresh}))}catch(e){if(e.status===400||e.status===401)e.status=401;throw e}},
-  async token(){if(!SES)throw Object.assign(new Error('login'),{status:401});if(Date.now()>SES.exp-60000){if(!this._p)this._p=this.refresh().finally(()=>{this._p=null});await this._p}return SES.access}
+  /* 2026-12-18 달력 창과 작은 편집창이 로그인 열쇠를 따로 들고 있다가, 한쪽이 새 열쇠로 바꾸면 다른 쪽은 헌 열쇠로 거절당해
+     '다시 로그인' → 달력이 20초마다 앞으로 튀어나오던 문제. 이제 늘 저장된 최신 열쇠를 먼저 보고, 바꿀 때는 한 창씩만 */
+  sync(){try{const s=JSON.parse(localStorage.getItem('mc_session')||'null');if(s&&s.refresh&&(!SES||s.refresh!==SES.refresh||s.exp>SES.exp)){SES=s;return true}}catch(e){}return false},
+  fresh(){return !!SES&&Date.now()<SES.exp-60000},
+  async refresh(force){
+    const run=async()=>{
+      this.sync();if(!force&&this.fresh())return;
+      if(!SES||!SES.refresh)throw Object.assign(new Error('no session'),{status:401});
+      const used=SES.refresh;
+      try{this.keep(await this.call('token?grant_type=refresh_token',{refresh_token:used}))}
+      catch(e){
+        if(e.status===400||e.status===401){
+          for(let i=0;i<3;i++){this.sync();if(SES&&SES.refresh!==used)return;await new Promise(r=>setTimeout(r,700))}
+          e.status=401}
+        throw e}
+    };
+    if(navigator.locks&&navigator.locks.request)return navigator.locks.request('mc_auth',run);
+    return run()},
+  async token(){this.sync();if(!SES)throw Object.assign(new Error('login'),{status:401});if(!this.fresh()){if(!this._p)this._p=this.refresh().finally(()=>{this._p=null});await this._p}return SES.access}
 };
 async function api(method,path,body,extra,retried){
   const tok=await Auth.token();
   const r=await fetch(SUPA.url+'/rest/v1/'+path,{method,headers:Object.assign({apikey:SUPA.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},extra||{}),body:body?JSON.stringify(body):undefined});
-  if(r.status===401&&!retried){await Auth.refresh();return api(method,path,body,extra,true)}
+  if(r.status===401&&!retried){Auth.sync();if(SES&&SES.access===tok)await Auth.refresh(true);return api(method,path,body,extra,true)}
   if(!r.ok){const t=await r.text();throw Object.assign(new Error(t||('HTTP '+r.status)),{status:r.status})}
   const t=await r.text();return t?JSON.parse(t):null;
 }
@@ -569,28 +632,29 @@ async function push(){
 }
 function handleErr(e){
   console.warn(e);lastErr=(e.status?e.status+' ':'')+String(e.message||e).slice(0,200);
-  if(e.status===401)showLogin('다시 로그인해 주세요');
+  if(e.status===401){if(!EDITOR)showLogin('다시 로그인해 주세요')}
   else if(/PGRST205|42P01|Could not find the table/.test(e.message||'')||e.status===404)st('err','서버에 달력 표가 없어요 (SQL 실행 필요)');
   else if(e.status===403||/row-level security|permission denied/.test(e.message||''))st('err','권한 문제 · 설정에서 내용 확인');
   else if(e.status>=400&&e.status<500)st('err','서버 오류 · 설정에서 내용 확인');
   else st('err','연결 안 됨 · 연결되면 저장돼요');
 }
+function canon(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)}
 async function pull(full){
   if(pulling||!SES)return;pulling=true;
   try{
     if(Object.keys(PEND).length)await push();
     let q=T+'?select=day,data,updated_at&order=updated_at.asc&limit=10000';
     if(!full&&LAST)q+='&updated_at=gt.'+encodeURIComponent(LAST);
-    const rows=await api('GET',q)||[];const was=JSON.stringify(M);
+    const rows=await api('GET',q)||[];const was=canon(M);
     if(full){const n={};Object.keys(PEND).forEach(k=>n[k]=PEND[k]);M=n}
     rows.forEach(r=>{if(!(r.day in PEND))M[r.day]=r.data;if(r.updated_at>LAST)LAST=r.updated_at});
     keepLocal();lastOk=new Date();lastErr='';
-    const changed=JSON.stringify(M)!==was;
+    const changed=canon(M)!==was;   /* 2026-12-18 글자 순서만 다른 같은 내용은 '바뀜'으로 안 봄 (서버가 칸 순서를 바꿔 돌려줘서 PC가 괜히 바탕화면을 다시 찍던 것) */
     if((rows.length||full)&&!cal.editing())cal.render();
     if(changed&&!EDITOR)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
   }catch(e){handleErr(e)}finally{pulling=false}
 }
-function showLogin(m){py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
+function showLogin(m){if(EDITOR)return;if(!$('login').classList.contains('on'))py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
 $('lgBtn').onclick=async()=>{
   $('lgErr').textContent='';const prev=SES&&SES.uid;
   try{await Auth.login($('lgEmail').value.trim(),$('lgPw').value);$('lgPw').value='';$('login').classList.remove('on');
@@ -627,8 +691,22 @@ function buildSettings(box){
   q('.sInfo').innerHTML=`로그인: ${(SES&&SES.email)||'-'}<br>마지막 저장·확인: ${lastOk?hhmm(lastOk):'아직 없음'}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}<br>안 보낸 내용: ${Object.keys(PEND).length}개<br>바탕화면 프로그램 연결: ${isDesk()?'됨':'아님'}`;
   q('.sOut').onclick=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sQuit').onclick=()=>py('quit');
+  /* 2026-12-18 새 설정 화면: 누르는 버튼·색 묶음·＋/− (값은 원래 칸에 넣고 원래 연결을 그대로 씀) */
+  const fire=(el,t)=>el.dispatchEvent(new Event(t,{bubbles:true}));
+  const mc=q('.sModeC');mc.innerHTML=MyCal.MODES.map(m=>`<button data-v="${m[0]}">${m[1]}</button>`).join('');
+  const chipSync=(wrap,val)=>wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===val));
+  chipSync(mc,c.mode);mc.onclick=e=>{const b=e.target.closest('button');if(!b)return;q('.sMode').value=b.dataset.v;fire(q('.sMode'),'change');chipSync(mc,b.dataset.v)};
+  const pc=q('.sPinC');chipSync(pc,'image');pc.onclick=e=>{const b=e.target.closest('button');if(!b)return;q('.sPin').value=b.dataset.v;fire(q('.sPin'),'change');chipSync(pc,b.dataset.v)};
+  box.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{const r=q('.'+b.dataset.t),st=+r.step||1;
+    r.value=Math.min(+r.max,Math.max(+r.min,Math.round((+r.value+st*(+b.dataset.d))*100)/100));fire(r,'input')});
+  const TH=[['파랑','#0a8ee6','#0a1d4a','#ffffff'],['남색','#27408b','#101a3d','#ffffff'],['초록','#1f8a5b','#0f3d2e','#ffffff'],['보라','#6a4fc4','#2a1f5c','#ffffff'],['회색','#5b6474','#232936','#ffffff']];
+  const th=q('.sTh');th.innerHTML=TH.map((t,i)=>`<button data-i="${i}"><b style="background:linear-gradient(90deg,${t[1]} 62%,${t[2]} 62%)"></b>${t[0]}</button>`).join('');
+  const thSync=()=>th.querySelectorAll('button').forEach(b=>{const t=TH[b.dataset.i];b.classList.toggle('on',q('.sWk').value.toLowerCase()===t[1]&&q('.sWe').value.toLowerCase()===t[2])});
+  thSync();th.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.i];q('.sWk').value=t[1];q('.sWe').value=t[2];q('.sFg').value=t[3];cal.setCfg({wk:t[1],we:t[2],fg:t[3]});thSync()};
+  ['.sWk','.sWe'].forEach(k=>q(k).addEventListener('input',thSync));q('.sReset').addEventListener('click',thSync);
+  if(isDesk())Promise.resolve(py('get_cfg')).then(g=>{if(g)chipSync(pc,['bottom','embed'].includes(g.pin)?g.pin:'image')});
   if(isDesk()){
-    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=g.pin==='bottom'?'bottom':'image'});
+    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=['bottom','embed'].includes(g.pin)?g.pin:'image'});
     q('.sOp').oninput=e=>{q('.sOpV').textContent=e.target.value+'%';py('set_opacity',+e.target.value)};
     q('.sAuto').onchange=e=>py('set_autostart',e.target.checked);
     q('.sPin').onchange=e=>py('set_pin_mode',e.target.value);
@@ -657,7 +735,7 @@ $('edit').addEventListener('mousedown',e=>{
 });
 
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
-window.__dbl=(x,y)=>{try{cal.openAt(x,y)}catch(e){}};
+window.__dbl=(x,y)=>{window.__wokeAt=Date.now();try{cal.openAt(x,y)}catch(e){}};
 /* 바탕화면에서 더블클릭한 자리의 날짜와 칸 위치 (작은 편집창을 그 옆에 띄우려고) */
 window.__dateAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.mc-d');if(!c)return null;const r=c.getBoundingClientRect();return {d:c.dataset.d,l:r.left,t:r.top,w:r.width,h:r.height,vw:innerWidth}};
 window.__reloadLocal=()=>{loadLocal();if(!cal.editing())cal.render();return true};
@@ -702,16 +780,16 @@ function maybePin(){
   if($('edit').classList.contains('on')||$('pwBox').classList.contains('on')||$('login').classList.contains('on')||cal.busy())return;
   py('pin');
 }
-window.addEventListener('blur',()=>{if(!isDesk()||EDITOR)return;$('pwBox').classList.remove('on');cal.closeAll();setTimeout(maybePin,80)});
+window.addEventListener('blur',()=>{if(!isDesk()||EDITOR)return;if(Date.now()-(window.__wokeAt||0)<1500)return;/* 2026-12-19 깨운 직후 탐색기가 잠깐 앞 창을 가져가는 건 무시 (예전엔 곧바로 다시 잠들어 비밀번호 칸에 글자가 안 들어갔음) */$('pwBox').classList.remove('on');cal.closeAll();setTimeout(maybePin,80)});
 
-window.addEventListener('focus',()=>pull(false));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull(false);cal.checkAlarms()}});
+window.addEventListener('focus',()=>{if(!EDITOR)pull(false)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!EDITOR){pull(false);cal.checkAlarms()}});
 window.addEventListener('resize',()=>{if(!cal.editing())cal.render()});
-setInterval(()=>pull(false),20000);
+setInterval(()=>{if(!EDITOR)pull(false)},20000);
 /* 날짜가 바뀌면(자정) 오늘 표시를 옮기고 바탕화면 그림도 새로 */
 let dayKey=new Date().toDateString();
 setInterval(()=>{const d=new Date().toDateString();if(d!==dayKey&&!EDITOR){dayKey=d;if(!cal.editing())cal.render();setTimeout(()=>py('refresh'),400)}},60000);
-setInterval(()=>{LAST='';pull(true)},10*60*1000);
+setInterval(()=>{if(!EDITOR){LAST='';pull(true)}},10*60*1000);
 if(EDITOR){
   /* ---------- 작은 편집창 (바탕화면에서 날짜를 더블클릭하면 그 옆에 뜸) ---------- */
   const NC=['','#ffe066','#ff9a9a','#8ce99a','#7cc4ff','#ffb35c'],NB=['','rgba(255,224,102,.35)','rgba(255,128,128,.38)','rgba(140,233,154,.32)','rgba(124,196,255,.38)'];
