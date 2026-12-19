@@ -622,13 +622,17 @@ const store={
   getEvents:()=>((M._events||{}).list)||[],
   setEvents:l=>store.set('_events',{list:l})
 };
+let pushAgain=false;
 async function push(){
-  if(pushing||!SES)return;const ks=Object.keys(PEND);if(!ks.length)return;pushing=true;
-  try{await api('POST',T+'?on_conflict=owner,day',ks.map(k=>({owner:SES.uid,day:k,data:PEND[k]})),{Prefer:'resolution=merge-duplicates,return=minimal'});
-    ks.forEach(k=>{if(PEND[k]===M[k])delete PEND[k]});keepLocal();lastOk=new Date();lastErr='';
+  /* 2026-12-19: 보내는 중에 또 고치면 — 예전엔 새 내용을 '보냈다'고 잘못 지워서 서버엔 옛 내용만 남고, 20초 뒤 화면도 옛 내용으로 돌아갔음
+     (핸드폰에서 '보충보충보충' 다음 줄에 '연습연습'을 쓰고 저장했는데 사라진 일). 이제 실제로 보낸 내용과 같을 때만 지우고, 보내는 중에 고친 건 이어서 또 보냄 */
+  if(!SES)return;if(pushing){pushAgain=true;return}const ks=Object.keys(PEND);if(!ks.length)return;pushing=true;pushAgain=false;
+  const sent={};ks.forEach(k=>sent[k]=PEND[k]);
+  try{await api('POST',T+'?on_conflict=owner,day',ks.map(k=>({owner:SES.uid,day:k,data:sent[k]})),{Prefer:'resolution=merge-duplicates,return=minimal'});
+    ks.forEach(k=>{if(PEND[k]===sent[k])delete PEND[k]});keepLocal();lastOk=new Date();lastErr='';
     if(Object.keys(PEND).length){st('saving','저장 중…');clearTimeout(pushT);pushT=setTimeout(push,400)}else st('ok')}
   catch(e){handleErr(e);clearTimeout(pushT);pushT=setTimeout(push,15000)}
-  finally{pushing=false}
+  finally{pushing=false;if(pushAgain&&Object.keys(PEND).length){pushAgain=false;clearTimeout(pushT);pushT=setTimeout(push,50)}}
 }
 function handleErr(e){
   console.warn(e);lastErr=(e.status?e.status+' ':'')+String(e.message||e).slice(0,200);
