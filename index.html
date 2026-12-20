@@ -149,7 +149,8 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
   </div>
   <div class="sg"><h5>🔤 글씨</h5>
     <div class="row"><label class="k">글씨체</label><select class="sFf"></select></div>
-    <div class="row"><label class="k">글씨 크기</label><button class="stp" data-t="sFs" data-d="-1">−</button><input type="range" class="sFs" min="10" max="24" step="1"><button class="stp" data-t="sFs" data-d="1">＋</button><span class="v sFsV"></span></div>
+    <div class="row"><label class="k">달력 글씨</label><button class="stp" data-t="sFs" data-d="-1">−</button><input type="range" class="sFs" min="10" max="24" step="1"><button class="stp" data-t="sFs" data-d="1">＋</button><span class="v sFsV"></span></div>
+    <div class="row"><label class="k">편집 글씨</label><button class="stp" data-t="sEfs" data-d="-1">−</button><input type="range" class="sEfs" min="10" max="30" step="1"><button class="stp" data-t="sEfs" data-d="1">＋</button><span class="v sEfsV"></span></div>
     <div class="row"><label class="k">줄 간격</label><button class="stp" data-t="sLh" data-d="-1">−</button><input type="range" class="sLh" min="1" max="2" step="0.05"><button class="stp" data-t="sLh" data-d="1">＋</button><span class="v sLhV"></span></div>
     <label class="sw2"><span>줄마다 앞에 • 붙이기</span><input type="checkbox" class="sBul"><i></i></label>
   </div>
@@ -231,7 +232,7 @@ const CSS=`
 .mc-pop h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .mc-ed h4 span{margin-left:auto;font-weight:400;font-size:11px;color:#8a8f9c}
 .mc-ed h4:before{content:'';width:4px;height:16px;border-radius:2px;background:#1e88e5;display:inline-block}
-.mc-ed textarea{width:100%;height:240px;resize:vertical;border:1px solid #e3e6ee;border-radius:7px;padding:8px;font-family:var(--ff),"Malgun Gothic",sans-serif;font-size:var(--fs);line-height:var(--lh);outline:none;background:#fff;color:#111;user-select:text}
+.mc-ed textarea{width:100%;height:240px;resize:vertical;border:1px solid #e3e6ee;border-radius:7px;padding:8px;font-family:var(--ff),"Malgun Gothic",sans-serif;font-size:var(--efs,var(--fs));line-height:var(--lh);outline:none;background:#fff;color:#111;user-select:text}
 .mc-ed textarea:focus{border-color:#1e88e5}
 .mc-row{display:flex;gap:5px;align-items:center;margin-top:7px;font-size:12px;color:#6b7385;flex-wrap:wrap}
 .mc-row>em{font-style:normal;width:46px;flex:none}
@@ -330,7 +331,7 @@ function MyCal(host,store,opt){
     <div class="mc-grid"></div>`;
   const grid=root.querySelector('.mc-grid');
   function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
-  function applyVars(){const s=root.style,a=+cfg.ca;s.setProperty('--fs',cfg.fs+'px');s.setProperty('--lh',cfg.lh);s.setProperty('--ff',`"${cfg.ff}"`);s.setProperty('--fg',cfg.fg);
+  function applyVars(){const s=root.style,a=+cfg.ca;s.setProperty('--fs',cfg.fs+'px');s.setProperty('--efs',(cfg.efs||cfg.fs)+'px');s.setProperty('--lh',cfg.lh);s.setProperty('--ff',`"${cfg.ff}"`);s.setProperty('--fg',cfg.fg);
     s.setProperty('--wkc',rgba(cfg.wk,a));s.setProperty('--wec',rgba(cfg.we,Math.min(1,a+0.3)));s.setProperty('--hdc',rgba(cfg.wk,Math.min(1,a+0.1)));s.setProperty('--wdc',rgba(cfg.we,Math.min(1,a+0.25)));s.setProperty('--line','rgba(170,225,255,.55)');s.setProperty('--wk',cfg.wk);s.setProperty('--we',cfg.we);if(opt.onTheme)opt.onTheme(cfg)}
   function nWeeks(){return /^w\d$/.test(cfg.mode)?+cfg.mode[1]:0}
   function startDay(){
@@ -679,13 +680,14 @@ function buildSettings(box){
   q('.sMode').innerHTML=MyCal.MODES.map(m=>`<option value="${m[0]}" ${m[0]===c.mode?'selected':''}>${m[1]} 보기</option>`).join('');
   q('.sFf').innerHTML=MyCal.FONTS.map(f=>`<option value="${f[0]}" ${f[0]===c.ff?'selected':''} style="font-family:'${f[0]}'">${f[1]}</option>`).join('');
   q('.sLun').checked=!!c.lunar;
-  q('.sFs').value=c.fs;q('.sFsV').textContent=c.fs+'px';
+  q('.sFs').value=c.fs;q('.sFsV').textContent=c.fs+'px';{const e=c.efs||c.fs;q('.sEfs').value=e;q('.sEfsV').textContent=e+'px'}
   q('.sLh').value=c.lh;q('.sLhV').textContent=(+c.lh).toFixed(2);
   q('.sWk').value=c.wk;q('.sWe').value=c.we;q('.sFg').value=c.fg;
   q('.sMode').onchange=e=>cal.setCfg({mode:e.target.value});
   q('.sFf').onchange=e=>cal.setCfg({ff:e.target.value});
   q('.sLun').onchange=e=>cal.setCfg({lunar:e.target.checked});
   q('.sFs').oninput=e=>{q('.sFsV').textContent=e.target.value+'px';cal.setCfg({fs:+e.target.value})};
+  q('.sEfs').oninput=e=>{q('.sEfsV').textContent=e.target.value+'px';cal.setCfg({efs:+e.target.value})};
   q('.sLh').oninput=e=>{q('.sLhV').textContent=(+e.target.value).toFixed(2);cal.setCfg({lh:+e.target.value})};
   q('.sWk').oninput=e=>cal.setCfg({wk:e.target.value});q('.sWe').oninput=e=>cal.setCfg({we:e.target.value});q('.sFg').oninput=e=>cal.setCfg({fg:e.target.value});
   q('.sCa').value=c.ca;q('.sCaV').textContent=Math.round(c.ca*100)+'%';q('.sBul').checked=c.bul!==false;
