@@ -680,7 +680,7 @@ function buildSettings(box){
   q('.sMode').innerHTML=MyCal.MODES.map(m=>`<option value="${m[0]}" ${m[0]===c.mode?'selected':''}>${m[1]} 보기</option>`).join('');
   q('.sFf').innerHTML=MyCal.FONTS.map(f=>`<option value="${f[0]}" ${f[0]===c.ff?'selected':''} style="font-family:'${f[0]}'">${f[1]}</option>`).join('');
   q('.sLun').checked=!!c.lunar;
-  q('.sFs').value=c.fs;q('.sFsV').textContent=c.fs+'px';{const e=c.efs||c.fs;q('.sEfs').value=e;q('.sEfsV').textContent=e+'px'}
+  q('.sFs').value=c.fs;q('.sFsV').textContent=c.fs+'px';{const e=c.efs||(isDesk()?14:c.fs);q('.sEfs').value=e;q('.sEfsV').textContent=e+'px'}
   q('.sLh').value=c.lh;q('.sLhV').textContent=(+c.lh).toFixed(2);
   q('.sWk').value=c.wk;q('.sWe').value=c.we;q('.sFg').value=c.fg;
   q('.sMode').onchange=e=>cal.setCfg({mode:e.target.value});
@@ -805,8 +805,11 @@ if(EDITOR){
   $('e2b').innerHTML=NB.map(c=>`<button class="sw" data-b="${c}" style="background:${c?`linear-gradient(${c},${c}),#0a8ee6`:'linear-gradient(135deg,#fff 45%,#d9342b 46%,#d9342b 54%,#fff 55%)'}"></button>`).join(' ');
   const paint=()=>{document.querySelectorAll('#ed2 [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===e2.c));document.querySelectorAll('#ed2 [data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===e2.b))};
   document.getElementById('ed2').addEventListener('mousedown',e=>{const t=e.target.closest('.sw');if(!t)return;e.preventDefault();if(t.dataset.c!==undefined)e2.c=t.dataset.c;else e2.b=t.dataset.b;paint();$('e2t').focus()});
+  /* 편집 글씨 크기: 바탕화면 달력 ⚙ 설정의 '편집 글씨'를 따라가요 (안 정했으면 14) */
+  const edFont=()=>{try{let c={};try{c=JSON.parse(localStorage.getItem('mc_cfg')||'{}')||{}}catch(x){}const t=$('e2t');t.style.fontSize=(c.efs||14)+'px';if(c.ff)t.style.fontFamily=`"${c.ff}","Malgun Gothic",sans-serif`}catch(e){}};
+  edFont();window.addEventListener('storage',e=>{if(e.key==='mc_cfg')edFont()});
   window.openDay=k=>{
-    loadLocal();const v=M[k]||{};const [y,m,d]=k.split('-').map(Number);
+    edFont();loadLocal();const v=M[k]||{};const [y,m,d]=k.split('-').map(Number);
     e2={k,c:v.c||'',b:v.b||'',orig:JSON.stringify({t:v.t||'',c:v.c||'',b:v.b||''})};
     $('e2d').textContent=`${y}년 ${m}월 ${d}일 (${WDn[new Date(y,m-1,d).getDay()]})`;
     const hol=MyCal.holName?MyCal.holName(k):'',L=MyCal.lunar?MyCal.lunar(k):null;
