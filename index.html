@@ -865,7 +865,8 @@ function buildSettings(box){
 $('bCfg').onclick=()=>{
   cal.closeAll();
   if(!isDesk()){buildSettings($('cfg').querySelector('.sBody'));$('cfg').classList.add('on');return}
-  $('pwIn').value='';$('pwErr').textContent='';$('pwBox').classList.add('on');setTimeout(()=>$('pwIn').focus(),50);
+  $('pwIn').value='';$('pwErr').textContent='';$('pwBox').classList.add('on');if(!document.hasFocus())py('unpin');   /* 2026-12-27 앞으로 나와야 글자가 들어가서, 창을 앞으로 꺼낸 뒤 비밀번호 칸에 커서 */
+  [50,300,700].forEach(t=>setTimeout(()=>{if($('pwBox').classList.contains('on')&&document.activeElement!==$('pwIn'))$('pwIn').focus()},t));
 };
 $('cOk').onclick=()=>$('cfg').classList.remove('on');
 $('cfg').addEventListener('pointerdown',e=>{if(e.target===$('cfg'))$('cfg').classList.remove('on')});
