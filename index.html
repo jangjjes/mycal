@@ -114,13 +114,8 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
 .bcake .sp.b{animation-delay:-.6s}.bcake .sp.c{animation-delay:-1.2s}
 @keyframes bcF{0%{transform:scale(1,1) rotate(-4deg)}100%{transform:scale(.85,1.15) rotate(4deg)}}
 @keyframes bcS{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1);opacity:1}}
-/* 생일인 날 칸: 은은한 반짝이 */
-.mc-d.bday{position:relative}  /* 2026-12-27 분홍 테두리 뺌 (반짝이만) */
-.mc-d.bday::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 15% 80%,rgba(255,215,0,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 25%,rgba(255,255,255,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 88% 70%,rgba(255,158,199,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 40% 55%,rgba(140,233,154,.9) 0 1.2px,transparent 2px);
-  animation:bcT 2.4s ease-in-out infinite}
-@keyframes bcT{0%,100%{opacity:.25}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.bcake *,.mc-d.bday::after{animation:none!important}}
+.mc-d.bday{position:relative}  /* 2026-12-27 생일 칸: 분홍 테두리·반짝이 점 모두 뺌 (케이크만) */
+@media (prefers-reduced-motion:reduce){.bcake *{animation:none!important}}
 /* 2026-12-27 설정 창: 넓은 화면에서는 두 칸으로 나눠 세로로 덜 길게 (핸드폰은 지금처럼 한 줄) */
 @media (min-width:700px){
   .box:has(> .sBody){width:700px}
