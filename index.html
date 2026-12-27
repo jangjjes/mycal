@@ -93,6 +93,7 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
 .box .ob.dk{display:none}body.desk .box .ob.dk{display:block}
 .box .sg .info{background:#fff;border:1px solid #e6eaf3}
 .err{color:#d9342b;min-height:18px;font-size:12px}
+.box .ok{color:#1a7f4b;font-size:12.5px;line-height:1.5;margin-bottom:8px}.box .ok:empty{display:none}
 /* 바탕화면 편집 모드: 끌어서 옮기기·가장자리 끌어서 크기 */
 #edit{position:fixed;inset:0;z-index:120;display:none;background:rgba(255,255,255,.12);border:3px dashed #ffe066;cursor:move;align-items:center;justify-content:center}
 #edit.on{display:flex}
@@ -166,9 +167,17 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
 <div id="host"></div>
 </div>
 
-<div class="ov" id="login"><div class="box"><h3>바탕화면 달력 로그인</h3>
-  <input type="email" id="lgEmail" placeholder="이메일 (학원관리 계정)" autocomplete="username"><input type="password" id="lgPw" placeholder="비밀번호" autocomplete="current-password">
-  <div class="err" id="lgErr"></div><button class="pri" id="lgBtn">로그인</button></div></div>
+<div class="ov" id="login"><div class="box"><h3 id="lgH">바탕화면 달력 로그인</h3>
+  <div class="ok" id="lgNote"></div>
+  <input type="email" id="lgEmail" placeholder="이메일" autocomplete="username"><input type="password" id="lgPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+  <div class="err" id="lgErr"></div><button class="pri" id="lgBtn">로그인</button>
+  <div class="row" style="justify-content:space-between;margin-top:12px"><button class="lnk" id="lgNew">처음이에요 · 새로 가입</button><button class="lnk" id="lgForgot">비밀번호를 잊었어요</button></div>
+  <div class="note" id="lgPriv" style="display:none">가입하면 <a href="https://jangjjesmath.com/calendar-privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요.</div></div></div>
+
+<!-- 비밀번호 잊었을 때: 메일 링크로 들어오면 새 비밀번호 -->
+<div class="ov" id="npBox"><div class="box"><h3>새 비밀번호</h3>
+  <input type="password" id="npIn" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password">
+  <div class="err" id="npErr"></div><button class="pri" id="npOk">바꾸기</button></div></div>
 
 <!-- 핸드폰·탭 설정 -->
 <div class="ov" id="cfg"><div class="box"><h3>설정</h3><div class="sBody"></div>
@@ -223,7 +232,7 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
   </div>
   <div class="sg"><h5>👤 계정</h5>
     <div class="info sInfo"></div>
-    <div class="btns"><button class="ob sOut">로그아웃</button><button class="ob red dk sQuit">바탕화면 달력 끄기</button></div>
+    <div class="btns"><button class="ob sOut">로그아웃</button><button class="ob red sDel">계정 지우기</button><button class="ob red dk sQuit">바탕화면 달력 끄기</button></div>
   </div>
 </template>
 
@@ -615,8 +624,12 @@ window.MyCal=MyCal;
 
 </script>
 <script>
-/* 내 일정 — 바탕화면·핸드폰·탭이 같이 쓰는 달력. 학원관리와는 따로이고, Supabase의 my_calendar 표만 써요. */
-const SUPA={url:'https://qbempbldglsplueoaasu.supabase.co',key:'sb_publishable_SGlGTgma8qrGR2BfrMnSww_Xsz0STvj'};
+/* 바탕화면 달력 — 바탕화면·핸드폰·탭이 같이 쓰는 달력.
+   2026-12-27 달력 전용 서버(desk-calendar)로 옮김: 누구나 가입할 수 있게 하려면 학원관리 서버와 떨어져 있어야 해서.
+   문의만 예전처럼 학원관리 서버의 app_feedback 표로 보냄 (원장님 학원관리 '바탕화면 달력 문의'에 모이도록) */
+const SUPA={url:'https://korkepkupyeqwyqrveuw.supabase.co',key:'sb_publishable_NpvjT-vNIbWubutudXAU6w_hXLJi4IU'};
+const SUPA_FB={url:'https://qbempbldglsplueoaasu.supabase.co',key:'sb_publishable_SGlGTgma8qrGR2BfrMnSww_Xsz0STvj'};
+const SITE='https://jangjjes.github.io/mycal/';
 const T='my_calendar';
 const $=id=>document.getElementById(id);
 const EDITOR=document.documentElement.classList.contains('editor');
@@ -627,11 +640,13 @@ function deskOn(){if(isDesk())document.body.classList.add('desk')}
 window.addEventListener('pywebviewready',()=>{deskOn();setTimeout(()=>{if(SES)maybePin()},1500)});deskOn();
 
 let SES=null;try{SES=JSON.parse(localStorage.getItem('mc_session')||'null')}catch(e){}
+if(SES&&SES.srv!==SUPA.url){try{localStorage.setItem('mc_migrate','1');localStorage.removeItem('mc_session')}catch(e){}SES=null}
 const Auth={
   store(s){SES=s;try{s?localStorage.setItem('mc_session',JSON.stringify(s)):localStorage.removeItem('mc_session')}catch(e){}},
-  async call(path,body){const r=await fetch(SUPA.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  async call(path,body,method,tok){const h={apikey:SUPA.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+    const r=await fetch(SUPA.url+'/auth/v1/'+path,{method:method||'POST',headers:h,body:JSON.stringify(body||{})});
     let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error_description||j.msg||j.message||('HTTP '+r.status)),{status:r.status});return j},
-  keep(j){this.store({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),uid:j.user?j.user.id:(SES&&SES.uid),email:j.user?j.user.email:(SES&&SES.email)})},
+  keep(j){this.store({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+((j.expires_in||3600)*1000),uid:j.user?j.user.id:(SES&&SES.uid),email:j.user?j.user.email:(SES&&SES.email),srv:SUPA.url})},
   async login(e,p){this.keep(await this.call('token?grant_type=password',{email:e,password:p}))},
   /* 2026-12-18 달력 창과 작은 편집창이 로그인 열쇠를 따로 들고 있다가, 한쪽이 새 열쇠로 바꾸면 다른 쪽은 헌 열쇠로 거절당해
      '다시 로그인' → 달력이 20초마다 앞으로 튀어나오던 문제. 이제 늘 저장된 최신 열쇠를 먼저 보고, 바꿀 때는 한 창씩만 */
@@ -651,6 +666,8 @@ const Auth={
     };
     if(navigator.locks&&navigator.locks.request)return navigator.locks.request('mc_auth',run);
     return run()},
+  async signup(e,p){return this.call('signup?redirect_to='+encodeURIComponent(SITE),{email:e,password:p})},
+  async recover(e){return this.call('recover?redirect_to='+encodeURIComponent(SITE),{email:e})},
   async token(){this.sync();if(!SES)throw Object.assign(new Error('login'),{status:401});if(!this.fresh()){if(!this._p)this._p=this.refresh().finally(()=>{this._p=null});await this._p}return SES.access}
 };
 async function api(method,path,body,extra,retried){
@@ -714,13 +731,64 @@ async function pull(full){
     if(changed&&!EDITOR)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
   }catch(e){handleErr(e)}finally{pulling=false}
 }
-function showLogin(m){if(EDITOR)return;if(!$('login').classList.contains('on'))py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;setTimeout(()=>$('lgEmail').focus(),50)}
+const migrating=()=>{try{return localStorage.getItem('mc_migrate')==='1'}catch(e){return false}};
+let lgMode='in';
+function lgSet(m){lgMode=m;const up=m==='up';$('lgH').textContent=up?'바탕화면 달력 새로 가입':'바탕화면 달력 로그인';$('lgBtn').textContent=up?'가입하기':'로그인';
+  $('lgNew').textContent=up?'이미 계정이 있어요 · 로그인':'처음이에요 · 새로 가입';$('lgPriv').style.display=up?'':'none';$('lgPw').autocomplete=up?'new-password':'current-password';$('lgErr').textContent=''}
+function showLogin(m){if(EDITOR)return;if(!$('login').classList.contains('on'))py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;
+  if(migrating()&&!$('lgNote').textContent)$('lgNote').textContent='달력 서버가 새로 바뀌었어요. 「새로 가입」을 한 번 해 주세요. 이 기기에 있던 일정은 가입하고 들어오면 그대로 올라가요.';
+  setTimeout(()=>$('lgEmail').focus(),50)}
+function authMsg(e){const m=String(e&&e.message||'');
+  if(/at least 6|weak/i.test(m))return '비밀번호는 6자 이상으로 해 주세요.';
+  if(/not confirmed/i.test(m))return '메일 확인을 아직 안 하셨어요. 가입할 때 받은 메일의 링크를 눌러 주세요.';
+  if(/rate limit|too many|seconds/i.test(m))return '너무 자주 눌렀어요. 잠시 뒤에 다시 해 주세요.';
+  if(/already registered|already exists/i.test(m))return '이미 가입된 메일이에요. 로그인해 주세요.';
+  if(/invalid.*email|email.*invalid/i.test(m))return '이메일 주소를 다시 확인해 주세요.';
+  if(/signups? not allowed|disabled/i.test(m))return '지금은 가입을 받지 않아요.';
+  if(e&&!e.status)return '인터넷 연결을 확인해 주세요.';
+  return lgMode==='up'?'가입하지 못했어요. ('+m.slice(0,80)+')':'로그인하지 못했어요. 이메일·비밀번호를 확인해 주세요.'}
+async function afterLogin(prev){
+  $('login').classList.remove('on');$('npBox').classList.remove('on');$('lgNote').textContent='';
+  const mig=migrating();
+  if(!mig&&prev&&prev!==SES.uid){M={};PEND={};keepLocal()}
+  LAST='';
+  if(mig){try{const r=await api('GET',T+'?select=day&limit=1');   /* 새 서버가 비어 있을 때만 이 기기 일정을 올림 (다른 기기가 먼저 올렸으면 그쪽 것을 받음) */
+      if(!r||!r.length){Object.keys(M).forEach(k=>{if(M[k]!=null)PEND[k]=M[k]});keepLocal()}
+      localStorage.removeItem('mc_migrate')}catch(e){}}
+  pull(true);py('pin')}
 $('lgBtn').onclick=async()=>{
-  $('lgErr').textContent='';const prev=SES&&SES.uid;
-  try{await Auth.login($('lgEmail').value.trim(),$('lgPw').value);$('lgPw').value='';$('login').classList.remove('on');
-    if(prev&&prev!==SES.uid){M={};PEND={};keepLocal()}LAST='';pull(true);py('pin')}
-  catch(e){$('lgErr').textContent='로그인하지 못했어요. 이메일·비밀번호를 확인해 주세요.'}};
+  $('lgErr').textContent='';const em=$('lgEmail').value.trim(),pw=$('lgPw').value,prev=SES&&SES.uid;
+  if(!/^\S+@\S+\.\S+$/.test(em)){$('lgErr').textContent='이메일 주소를 적어 주세요.';return}
+  if(pw.length<6){$('lgErr').textContent='비밀번호는 6자 이상으로 해 주세요.';return}
+  $('lgBtn').disabled=true;
+  try{
+    if(lgMode==='up'){const j=await Auth.signup(em,pw);
+      if(j&&j.access_token){Auth.keep(j);$('lgPw').value='';lgSet('in');afterLogin(prev)}
+      else{lgSet('in');$('lgNote').textContent='확인 메일을 보냈어요 ('+em+'). 메일의 링크를 누른 다음, 여기서 로그인해 주세요. 메일이 안 보이면 스팸함도 봐 주세요.'}}
+    else{await Auth.login(em,pw);$('lgPw').value='';afterLogin(prev)}}
+  catch(e){$('lgErr').textContent=authMsg(e)}
+  finally{$('lgBtn').disabled=false}};
 $('lgPw').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
+$('lgNew').onclick=()=>lgSet(lgMode==='up'?'in':'up');
+$('lgForgot').onclick=async()=>{
+  const em=$('lgEmail').value.trim();$('lgErr').textContent='';
+  if(!/^\S+@\S+\.\S+$/.test(em)){$('lgErr').textContent='위 칸에 가입한 이메일을 적고 다시 눌러 주세요.';return}
+  try{await Auth.recover(em);$('lgNote').textContent='비밀번호를 바꾸는 메일을 보냈어요 ('+em+'). 메일의 링크를 누르면 새 비밀번호를 정할 수 있어요.'}
+  catch(e){$('lgErr').textContent=authMsg(e)}};
+$('npOk').onclick=async()=>{
+  const pw=$('npIn').value;$('npErr').textContent='';if(pw.length<6){$('npErr').textContent='6자 이상으로 해 주세요.';return}
+  try{await Auth.call('user',{password:pw},'PUT',await Auth.token());$('npIn').value='';afterLogin(null)}
+  catch(e){$('npErr').textContent=e.status===401?'링크가 만료됐어요. 「비밀번호를 잊었어요」를 다시 눌러 주세요.':authMsg(e)}};
+$('npIn').onkeydown=e=>{if(e.key==='Enter')$('npOk').click()};
+/* 메일 링크(가입 확인·비밀번호 바꾸기)로 들어오면 주소 뒤 #access_token=… 을 읽어 바로 로그인 */
+function jwtBody(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return {}}}
+function readMailLink(){
+  const h=location.hash.slice(1);if(!/access_token=|error_description=/.test(h))return null;
+  const p=new URLSearchParams(h);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(p.get('error_description'))return {err:'메일 링크가 만료됐거나 이미 썼어요. 다시 해 주세요.'};
+  const a=p.get('access_token'),b=jwtBody(a||'');if(!a||!b.sub)return null;
+  Auth.keep({access_token:a,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600,user:{id:b.sub,email:b.email}});
+  return {type:p.get('type')||''}}
 
 const cal=EDITOR?{editing:()=>true,busy:()=>false,render(){},close(){},closeAll(){},checkAlarms(){},openAt(){},setCfg(){},cfg:{}}:MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true,
   onAlarm:on=>py('alarm',!!on),
@@ -732,7 +800,7 @@ $('bRe').onclick=()=>{LAST='';st('saving','확인 중…');pull(true)};
 /* ===== 문의 (2026-12-27): 수학노트와 같은 app_feedback 표 · env가 '바탕화면 달력'으로 시작 → 원장님 학원관리 '바탕화면 달력 문의'에 모임 ===== */
 function fbDev(){let id='';try{id=localStorage.getItem('mc_fbdev')||'';if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('mc_fbdev',id)}}catch(e){id='x'+Date.now().toString(36)}return id}
 function fbEnv(){const ua=navigator.userAgent;return '바탕화면 달력 · '+(isDesk()?'PC 프로그램':/Android/i.test(ua)?'안드로이드':/iPhone|iPad/i.test(ua)?'아이폰·아이패드':'웹')}
-async function fbApi(path,body){const r=await fetch(SUPA.url+'/rest/v1/'+path,{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function fbApi(path,body){const r=await fetch(SUPA_FB.url+'/rest/v1/'+path,{method:'POST',headers:{apikey:SUPA_FB.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
 function fbWire(box){const q=s=>box.querySelector(s);if(!q('.sFb'))return;const T=q('.fbT'),B=q('.fbSend'),M=q('.fbMsg'),L=q('.fbList');
   const E=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const when=v=>{const d=new Date(v);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -766,7 +834,13 @@ function buildSettings(box){
    bc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cal.setCfg({bul:v==='num'?'num':v==='1'});bc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}  /* 2026-12-27 없음·점·숫자 */
   q('.sReset').onclick=()=>{const D=MyCal.DEF;cal.setCfg({wk:D.wk,we:D.we,fg:D.fg,ca:D.ca});q('.sWk').value=D.wk;q('.sWe').value=D.we;q('.sFg').value=D.fg;q('.sCa').value=D.ca;q('.sCaV').textContent=Math.round(D.ca*100)+'%'};
   q('.sInfo').innerHTML=`<b>${(SES&&SES.email)||'로그인 안 됨'}</b> · 저장 ${lastOk?hhmm(lastOk):'아직 없음'}${Object.keys(PEND).length?` · <b style="color:#b45309">안 보낸 내용 ${Object.keys(PEND).length}개</b>`:''}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}`;  /* 2026-12-27 계정 칸 한 줄로 */
-  q('.sOut').onclick=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
+  const signOut=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
+  q('.sOut').onclick=signOut;
+  q('.sDel').onclick=async()=>{   /* 구글 플레이 규칙: 앱 안에서 계정을 지울 수 있어야 함. 두 번 확인 */
+    if(!SES||!confirm('계정을 지우면 모든 일정이 함께 지워지고 되살릴 수 없어요.\n계속할까요?'))return;
+    if((prompt('정말 지우려면 「지우기」라고 적어 주세요.')||'').trim()!=='지우기')return;
+    try{await api('POST','rpc/delete_my_account',{});alert('계정을 지웠어요. 그동안 써 주셔서 고마워요.');signOut()}
+    catch(e){alert('지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.\n('+String(e.message||e).slice(0,100)+')')}};
   q('.sQuit').onclick=()=>py('quit');
   fbWire(box);
   /* 2026-12-18 새 설정 화면: 누르는 버튼·색 묶음·＋/− (값은 원래 칸에 넣고 원래 연결을 그대로 씀) */
@@ -898,5 +972,9 @@ if(EDITOR){
   $('e2ok').onclick=()=>window.__e2close();
   $('e2t').addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key==='Enter'&&e.ctrlKey)){e.preventDefault();window.__e2close()}});
   window.addEventListener('blur',()=>{setTimeout(()=>{if(!document.hasFocus())window.__e2close()},60)});
-}else if(!SES)showLogin();else{st('saving','확인 중…');pull(true)}
+}else{const ml=readMailLink();
+  if(ml&&ml.err)showLogin(ml.err);
+  else if(ml&&ml.type==='recovery'){$('npBox').classList.add('on');setTimeout(()=>$('npIn').focus(),50)}
+  else if(ml)afterLogin(null);
+  else if(!SES)showLogin();else{st('saving','확인 중…');pull(true)}}
 </script></body></html>
