@@ -1,6 +1,6 @@
 {
- "name": "내 일정",
- "short_name": "내 일정",
+ "name": "바탕화면 달력",
+ "short_name": "바탕화면 달력",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
