@@ -729,6 +729,7 @@ async function pull(full){
     const changed=canon(M)!==was;   /* 2026-12-18 글자 순서만 다른 같은 내용은 '바뀜'으로 안 봄 (서버가 칸 순서를 바꿔 돌려줘서 PC가 괜히 바탕화면을 다시 찍던 것) */
     if((rows.length||full)&&!cal.editing())cal.render();
     if(changed&&!EDITOR)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
+    if(!EDITOR)RT.start();
   }catch(e){handleErr(e)}finally{pulling=false}
 }
 const migrating=()=>{try{return localStorage.getItem('mc_migrate')==='1'}catch(e){return false}};
@@ -834,7 +835,7 @@ function buildSettings(box){
    bc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cal.setCfg({bul:v==='num'?'num':v==='1'});bc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}  /* 2026-12-27 없음·점·숫자 */
   q('.sReset').onclick=()=>{const D=MyCal.DEF;cal.setCfg({wk:D.wk,we:D.we,fg:D.fg,ca:D.ca});q('.sWk').value=D.wk;q('.sWe').value=D.we;q('.sFg').value=D.fg;q('.sCa').value=D.ca;q('.sCaV').textContent=Math.round(D.ca*100)+'%'};
   q('.sInfo').innerHTML=`<b>${(SES&&SES.email)||'로그인 안 됨'}</b> · 저장 ${lastOk?hhmm(lastOk):'아직 없음'}${Object.keys(PEND).length?` · <b style="color:#b45309">안 보낸 내용 ${Object.keys(PEND).length}개</b>`:''}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}`;  /* 2026-12-27 계정 칸 한 줄로 */
-  const signOut=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
+  const signOut=()=>{RT.stop();Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sOut').onclick=signOut;
   q('.sDel').onclick=async()=>{   /* 구글 플레이 규칙: 앱 안에서 계정을 지울 수 있어야 함. 두 번 확인 */
     if(!SES||!confirm('계정을 지우면 모든 일정이 함께 지워지고 되살릴 수 없어요.\n계속할까요?'))return;
@@ -934,7 +935,38 @@ window.addEventListener('blur',()=>{if(!isDesk()||EDITOR)return;if(Date.now()-(w
 window.addEventListener('focus',()=>{if(!EDITOR)pull(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!EDITOR){pull(false);cal.checkAlarms()}});
 window.addEventListener('resize',()=>{if(!cal.editing())cal.render()});
-setInterval(()=>{if(!EDITOR)pull(false)},20000);
+/* 2026-12-27 바로 알림(실시간): 다른 기기에서 고치면 서버가 바로 알려 줘서 1~2초 안에 받음.
+   연결이 안 되면 예전처럼 20초마다 물어봄. 연결돼 있어도 혹시 몰라 1분마다 한 번 확인 */
+const RT={ws:null,ok:false,busy:false,n:1,hb:null,t:null,tries:0,uid:null,tok:null,
+  start(){
+    if(EDITOR||!SES||!window.WebSocket||this.busy)return;
+    if(this.ws&&this.uid===SES.uid)return;
+    this.stop();this.busy=true;
+    Auth.token().then(tok=>{
+      this.busy=false;if(!SES||this.ws)return;
+      this.uid=SES.uid;this.tok=tok;
+      const ws=new WebSocket(SUPA.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SUPA.key)+'&vsn=1.0.0');this.ws=ws;
+      ws.onopen=()=>{
+        this.send('realtime:mc','phx_join',{config:{broadcast:{self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:T,filter:'owner=eq.'+SES.uid}],private:false},access_token:tok},'1');
+        this.hb=setInterval(()=>this.beat(),25000)};
+      ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+        if(m.topic!=='realtime:mc')return;const pl=m.payload||{};
+        if(m.event==='phx_reply'&&m.ref==='1'){if(pl.status==='ok'){this.ok=true;this.tries=0}else{console.warn('RT join',pl);ws.close()}}
+        else if(m.event==='postgres_changes'){clearTimeout(this.t);this.t=setTimeout(()=>pull(false),250)}
+        else if(m.event==='system'&&pl.status==='error'){console.warn('RT',pl.message);this.ok=false;ws.close()}
+        else if(m.event==='phx_error'||m.event==='phx_close'){this.ok=false;ws.close()}};
+      ws.onclose=()=>{if(this.ws!==ws)return;this.ws=null;this.ok=false;clearInterval(this.hb);
+        if(SES){const d=Math.min(5*60000,3000*Math.pow(2,this.tries++));setTimeout(()=>this.start(),d)}};
+      ws.onerror=()=>{};
+    }).catch(()=>{this.busy=false;setTimeout(()=>this.start(),30000)})},
+  beat(){this.send('phoenix','heartbeat',{});
+    if(SES&&this.ok)Auth.token().then(tok=>{if(tok!==this.tok){this.tok=tok;this.send('realtime:mc','access_token',{access_token:tok})}}).catch(()=>{})},
+  send(topic,event,payload,ref){const w=this.ws;if(!w||w.readyState!==1)return;
+    try{w.send(JSON.stringify({topic,event,payload,ref:ref||String(++this.n),join_ref:topic==='phoenix'?null:'1'}))}catch(e){}},
+  stop(){const w=this.ws;this.ws=null;this.ok=false;clearInterval(this.hb);if(w)try{w.close()}catch(e){}}
+};
+let pollN=0;
+setInterval(()=>{if(EDITOR)return;pollN++;if(!RT.ok||pollN%3===0)pull(false);if(SES&&!RT.ws)RT.start()},20000);
 /* 날짜가 바뀌면(자정) 오늘 표시를 옮기고 바탕화면 그림도 새로 */
 let dayKey=new Date().toDateString();
 setInterval(()=>{const d=new Date().toDateString();if(d!==dayKey&&!EDITOR){dayKey=d;if(!cal.editing())cal.render();setTimeout(()=>py('refresh'),400)}},60000);
