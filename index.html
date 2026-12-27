@@ -105,6 +105,55 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
 #edit .hd.ne{right:0;top:0;cursor:nesw-resize}#edit .hd.sw{left:0;bottom:0;cursor:nesw-resize}
 #edit .tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#ffe066;color:#3a2f00;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
 @media (max-width:700px){#host{padding:6px}}
+/* 2026-12-27 생일 케이크 (화려하게) */
+.bcake{width:1.55em;height:1.55em;flex:none;vertical-align:-.4em;overflow:visible}
+.bcake .fl{transform-box:fill-box;transform-origin:50% 100%;animation:bcF .9s ease-in-out infinite alternate}
+.bcake .fl.b{animation-delay:-.3s}.bcake .fl.c{animation-delay:-.6s}
+.bcake .sp{transform-box:fill-box;transform-origin:50% 50%;animation:bcS 1.8s ease-in-out infinite}
+.bcake .sp.b{animation-delay:-.6s}.bcake .sp.c{animation-delay:-1.2s}
+@keyframes bcF{0%{transform:scale(1,1) rotate(-4deg)}100%{transform:scale(.85,1.15) rotate(4deg)}}
+@keyframes bcS{0%,100%{transform:scale(0);opacity:0}50%{transform:scale(1);opacity:1}}
+/* 생일인 날 칸: 은은한 반짝이 */
+.mc-d.bday{box-shadow:inset 0 0 0 2px #ff9ec7,0 0 14px rgba(255,120,180,.55)}
+.mc-d.bday::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 15% 80%,rgba(255,215,0,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 70% 25%,rgba(255,255,255,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 88% 70%,rgba(255,158,199,.9) 0 1.5px,transparent 2px),radial-gradient(circle at 40% 55%,rgba(140,233,154,.9) 0 1.2px,transparent 2px);
+  animation:bcT 2.4s ease-in-out infinite}
+@keyframes bcT{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bcake *,.mc-d.bday::after{animation:none!important}}
+/* 2026-12-27 설정 창: 넓은 화면에서는 두 칸으로 나눠 세로로 덜 길게 (핸드폰은 지금처럼 한 줄) */
+@media (min-width:700px){
+  .box:has(> .sBody){width:700px}
+  .sBody{column-count:2;column-gap:12px}
+  .sBody .sg{break-inside:avoid;display:flex}
+  /* 문의는 계정 바로 위에 넓게: 왼쪽 글쓰기 · 오른쪽 내가 보낸 문의 */
+  .sBody .sg.sFb{column-span:all;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:14px;align-items:start}
+  .sBody .sg.sFb h5{grid-column:1/-1}
+  .sBody .sg.sFb .fbT{grid-column:1;grid-row:2}
+  .sBody .sg.sFb .row{grid-column:1;grid-row:3}
+  .sBody .sg.sFb .lb{grid-column:2;grid-row:2;margin-top:0;align-self:start}
+  .sBody .sg.sFb .fbList{grid-column:2;grid-row:2/5;margin-top:22px;max-height:170px}
+  .sBody .sg:last-child{column-span:all;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+  .sBody .sg:last-child h5{margin:0}
+  .sBody .sg:last-child{padding:8px 12px}
+  .sBody .sg:last-child .info{margin:0;background:none!important;border:0!important;padding:0;font-size:12.5px;color:#39425a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sBody .sg:last-child .btns button{padding:5px 12px}
+  .sBody .sg:last-child .btns{margin:0;display:flex;gap:6px}
+  .sBody .sg:last-child .btns button{white-space:nowrap}
+}
+/* 2026-12-27 문의 칸 */
+.box .sFb textarea{width:100%;box-sizing:border-box;border:1px solid #d5dbe8;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;min-height:64px;background:#fff;color:#1d2433}
+.box .sFb textarea:focus{outline:none;border-color:#1f2f56;box-shadow:0 0 0 2px rgba(31,47,86,.12)}
+.box .sFb .sm.pri{background:#1f2f56;color:#fff;border-color:#1f2f56;padding:6px 16px;font-weight:700}
+.box .sFb .sm.pri:disabled{opacity:.5}
+.box .sFb .fbMsg{font-size:12px;color:#2f9e44;font-weight:700}.box .sFb .fbMsg.err{color:#d9342b}
+.box .sFb .fbList{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.box .sFb .fbNone{font-size:12px;color:#8a93a8;padding:4px 0}
+.box .sFb .fbIt{background:#fff;border:1px solid #e6eaf3;border-radius:9px;padding:7px 9px;font-size:12.5px}
+.box .sFb .fbIt .q{white-space:pre-wrap;word-break:break-all;color:#1d2433}
+.box .sFb .fbIt .t{font-size:11px;color:#8a93a8;margin-bottom:2px;display:flex;justify-content:space-between}
+.box .sFb .fbIt .t b{color:#b45309}.box .sFb .fbIt .t b.ok{color:#2f9e44}
+.box .sFb .fbIt .r{margin-top:6px;background:#eef6ff;border-radius:7px;padding:6px 8px;white-space:pre-wrap;word-break:break-all;color:#1d2433}
+.box .sFb .fbIt .r em{display:block;font-style:normal;font-weight:700;font-size:11px;color:#1d4ed8;margin-bottom:2px}
 </style></head>
 <body><script>if(/[?&]mode=editor/.test(location.search))document.documentElement.classList.add('editor')</script>
 <div id="ed2"><div class="h"><i></i><b id="e2d"></b><small id="e2s"></small><button id="e2ok" title="저장하고 닫기">✓</button></div>
@@ -149,10 +198,10 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
   </div>
   <div class="sg"><h5>🔤 글씨</h5>
     <div class="row"><label class="k">글씨체</label><select class="sFf"></select></div>
-    <div class="row"><label class="k">달력 글씨</label><button class="stp" data-t="sFs" data-d="-1">−</button><input type="range" class="sFs" min="10" max="24" step="1"><button class="stp" data-t="sFs" data-d="1">＋</button><span class="v sFsV"></span></div>
+    <div class="row"><label class="k">달력 글씨</label><button class="stp" data-t="sFs" data-d="-1">−</button><input type="range" class="sFs" min="8" max="24" step="1"><button class="stp" data-t="sFs" data-d="1">＋</button><span class="v sFsV"></span></div>
     <div class="row"><label class="k">편집 글씨</label><button class="stp" data-t="sEfs" data-d="-1">−</button><input type="range" class="sEfs" min="10" max="30" step="1"><button class="stp" data-t="sEfs" data-d="1">＋</button><span class="v sEfsV"></span></div>
     <div class="row"><label class="k">줄 간격</label><button class="stp" data-t="sLh" data-d="-1">−</button><input type="range" class="sLh" min="1" max="2" step="0.05"><button class="stp" data-t="sLh" data-d="1">＋</button><span class="v sLhV"></span></div>
-    <label class="sw2"><span>줄마다 앞에 • 붙이기</span><input type="checkbox" class="sBul"><i></i></label>
+    <div class="lb">줄마다 앞에 붙이기</div><input type="checkbox" class="sBul" hidden><div class="chips three sBulC"><button data-v="0">없음</button><button data-v="1">• 점</button><button data-v="num">1. 2. 3.</button></div>
   </div>
   <div class="sg"><h5>🎨 색</h5>
     <div class="lb">색 묶음 고르기</div>
@@ -164,10 +213,13 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
   </div>
   <div class="sg dk" style="flex-direction:column"><h5>🖥 바탕화면</h5>
     <div class="row"><label class="k">투명도</label><button class="stp" data-t="sOp" data-d="-1">−</button><input type="range" class="sOp" min="40" max="100" step="5"><button class="stp" data-t="sOp" data-d="1">＋</button><span class="v sOpV"></span></div>
-    <div class="lb">바탕화면에 놓는 방식</div>
-    <select class="sPin" hidden><option value="image">바탕화면 그림 (아이콘이 위에 보임)</option><option value="bottom">맨 아래 창 (아이콘이 가려짐)</option><option value="embed">바탕화면에 심기</option></select>
-    <div class="chips three sPinC"><button data-v="embed">바탕화면에 심기<small>새 방식 · 시험 중</small></button><button data-v="image">그림으로 넣기<small>지금까지 방식</small></button><button data-v="bottom">맨 아래 창<small>아이콘이 가려짐</small></button></div>
     <label class="sw2"><span>윈도우 켜질 때 같이 켜기</span><input type="checkbox" class="sAuto"><i></i></label>
+  </div>
+  <div class="sg sFb"><h5>💬 문의</h5>
+    <textarea class="fbT" rows="3" placeholder="불편한 점이나 바라는 점을 적어 주세요. 답장은 아래 '내가 보낸 문의'에 와요."></textarea>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="fbMsg"></span><button class="sm pri fbSend">보내기</button></div>
+    <div class="lb">내가 보낸 문의</div>
+    <div class="fbList"><div class="fbNone">아직 보낸 문의가 없어요.</div></div>
   </div>
   <div class="sg"><h5>👤 계정</h5>
     <div class="info sInfo"></div>
@@ -183,6 +235,8 @@ const NOTE_C=['','#ffe066','#ff9a9a','#8ce99a','#7cc4ff','#ffb35c'];           /
 const NOTE_B=['','rgba(255,224,102,.35)','rgba(255,128,128,.38)','rgba(140,233,154,.32)','rgba(124,196,255,.38)']; // 칸 바탕 강조
 const EV_C=['#ff8080','#ffb35c','#ffe066','#8ce99a','#7cc4ff'];                 // 이벤트 글자색 5가지
 const KIND={birth:['🎂','생일'],anniv:['💍','기념일'],event:['📌','일정'],alarm:['🔔','알림']};
+const CAKE_SVG='<svg class="bcake" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs> <linearGradient id="bcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fbf"/><stop offset="1" stop-color="#e64f93"/></linearGradient> <linearGradient id="bcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6fb"/><stop offset="1" stop-color="#ffd3e6"/></linearGradient> <linearGradient id="bcP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0a92e"/></linearGradient> <radialGradient id="bcG" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#fff59d"/><stop offset=".55" stop-color="#ffb300"/><stop offset="1" stop-color="#ff6d00" stop-opacity="0"/></radialGradient></defs><ellipse cx="32" cy="58" rx="27" ry="4.5" fill="url(#bcP)"/><rect x="9" y="38" width="46" height="19" rx="4" fill="url(#bcA)"/><path d="M9 42q0-4 4-4h38q4 0 4 4v1q-3 3-5 0-2 4-5 0-2 5-5 0-3 4-5 0-2 5-5 0-3 4-5 0-2 4-5 0-2 3-4 0z" fill="#fff"/><rect x="16" y="24" width="32" height="15" rx="3.5" fill="url(#bcB)"/><path d="M16 27q0-3 3-3h26q3 0 3 3v1q-2 3-4 0-2 4-4 0-2 3-4 0-2 4-4 0-2 3-4 0-2 4-4 0-2 3-3 0z" fill="#ff7eb3"/><g><circle cx="14" cy="50" r="1.2" fill="#ffe066"/><circle cx="22" cy="53" r="1.2" fill="#8ce99a"/><circle cx="30" cy="49" r="1.2" fill="#74c0fc"/><circle cx="38" cy="53" r="1.2" fill="#ffe066"/><circle cx="46" cy="50" r="1.2" fill="#fff"/><circle cx="51" cy="54" r="1.1" fill="#8ce99a"/><rect x="20" y="33" width="3" height="1.2" rx=".6" fill="#74c0fc" transform="rotate(30 21 33)"/><rect x="29" y="35" width="3" height="1.2" rx=".6" fill="#ffd43b" transform="rotate(-25 30 35)"/><rect x="38" y="32" width="3" height="1.2" rx=".6" fill="#8ce99a" transform="rotate(40 39 32)"/></g><circle cx="32" cy="22.5" r="3" fill="#e8173f"/><path d="M31 19.8q1-2 2.5-1.8" stroke="#2f9e44" stroke-width="1.2" fill="none"/><g><rect x="21" y="13" width="3" height="11" rx="1" fill="#74c0fc"/><rect x="21" y="15" width="3" height="1.4" fill="#fff"/><rect x="21" y="19" width="3" height="1.4" fill="#fff"/><rect x="40" y="13" width="3" height="11" rx="1" fill="#ffd43b"/><rect x="40" y="15" width="3" height="1.4" fill="#fff"/><rect x="40" y="19" width="3" height="1.4" fill="#fff"/><rect x="30.5" y="9" width="3" height="10" rx="1" fill="#b197fc"/><rect x="30.5" y="11" width="3" height="1.4" fill="#fff"/><rect x="30.5" y="15" width="3" height="1.4" fill="#fff"/></g><g><circle cx="22.5" cy="10" r="4" fill="url(#bcG)" opacity=".7"/><path class="fl" d="M22.5 6q2.4 3 0 6.2-2.4-3.2 0-6.2z" fill="#ffb300"/><circle cx="41.5" cy="10" r="4" fill="url(#bcG)" opacity=".7"/><path class="fl b" d="M41.5 6q2.4 3 0 6.2-2.4-3.2 0-6.2z" fill="#ffb300"/><circle cx="32" cy="6" r="4" fill="url(#bcG)" opacity=".7"/><path class="fl c" d="M32 2q2.4 3 0 6.2-2.4-3.2 0-6.2z" fill="#ffb300"/></g><path class="sp" d="M6 20l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#ffe066"/><path class="sp b" d="M57 14l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z" fill="#fff"/><path class="sp c" d="M58 32l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="#ff9ec7"/></svg>';
+function kIco(k){return (k||'event')==='birth'?CAKE_SVG:KIND[k||'event'][0]}  /* 2026-12-27 생일은 화려한 케이크 그림 */
 const REP={none:'한 번만',week:'매주',month:'매달',year:'매년'};
 const MODES=[['month','한 달'],['month2','두 달'],['w1','1주'],['w2','2주'],['w3','3주'],['w4','4주'],['w5','5주'],['w6','6주']];
 const FONTS=[['Malgun Gothic','맑은 고딕'],['NanumGothic','나눔고딕'],['NanumSquare','나눔스퀘어'],['NanumMyeongjo','나눔명조'],['Gulim','굴림'],['Dotum','돋움'],['Batang','바탕'],['Gungsuh','궁서'],['sans-serif','기본(핸드폰 글꼴)']];
@@ -225,6 +279,7 @@ const CSS=`
 .mc-ev{font-size:calc(var(--fs) - 1px);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .mc-t{font-size:var(--fs);line-height:var(--lh);white-space:pre-wrap;word-break:break-all;overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;margin-top:1px;position:relative;user-select:text}
 .mc-t .ln{min-height:1em}.mc-t.bul .ln:not(:empty){padding-left:.85em;text-indent:-.85em}.mc-t.bul .ln:not(:empty)::before{content:'• '}
+.mc-t.num{counter-reset:ln}.mc-t.num .ln:not(:empty){counter-increment:ln;padding-left:1.35em;text-indent:-1.35em}.mc-t.num .ln:not(:empty)::before{content:counter(ln) '. '}
 .mc-t::-webkit-scrollbar{width:12px}.mc-t::-webkit-scrollbar-thumb{background:rgba(255,255,255,.55);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 .mc-t::-webkit-scrollbar-track{background:rgba(0,0,0,.15);border-radius:6px}
 .mc-pop{position:absolute;z-index:50;background:#fff;color:#1d2433;border:1px solid #cfd5e2;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
@@ -348,7 +403,7 @@ function MyCal(host,store,opt){
     const up=root.querySelector('.mc-up'),today=key(new Date()),L=[],evs=EV();
     for(let i=0;i<=14&&evs.length;i++){const k=addDays(today,i);evs.forEach(e=>{if(occurs(e,k))L.push([i,e])})}
     up.style.display=L.length?'':'none';
-    up.innerHTML=L.slice(0,8).map(([i,e])=>`<span class="${i===0?'td':''}" data-ev="${e.id}">${i===0?'오늘':i===1?'내일':'D-'+i} ${KIND[e.kind||'event'][0]} ${esc(e.title)}</span>`).join('');
+    up.innerHTML=L.slice(0,8).map(([i,e])=>`<span class="${i===0?'td':''}" data-ev="${e.id}">${i===0?'오늘':i===1?'내일':'D-'+i} ${kIco(e.kind)} ${esc(e.title)}</span>`).join('');
   }
   function render(){
     if(ed)return;
@@ -364,11 +419,11 @@ function MyCal(host,store,opt){
       const cls=['mc-d'];if(dw===0||dw===6)cls.push('we');if(dw===0||hol)cls.push('red');
       if(!W){const m0=base.getMonth(),m1=cfg.mode==='month2'?(m0+1)%12:m0;if(d.getMonth()!==m0&&d.getMonth()!==m1)cls.push('out')}
       if(k===today)cls.push('today');
+      const de=evs.filter(e=>occurs(e,k));if(de.some(e=>(e.kind||'event')==='birth'))cls.push('bday');
       const lbl=d.getDate()===1?`${d.getMonth()+1}/${d.getDate()}`:d.getDate();
       let lu='';if(cfg.lunar){const L=lunar(k);if(L)lu=`<span class="lu${L.d===1?' l1':''}">${L.leap?'윤':''}${L.d===1||d.getDate()===1||i===0?L.m+'.':''}${L.d}</span>`}
-      const de=evs.filter(e=>occurs(e,k));
-      const evh=de.length?`<div class="mc-evs">${de.map(e=>`<div class="mc-ev" style="color:${e.c||EV_C[0]}">${KIND[e.kind||'event'][0]} ${esc(e.title)}${e.alarm&&e.kind!=='alarm'?' 🔔':''}</div>`).join('')}</div>`:'';
-      h+=`<div class="${cls.join(' ')}" data-d="${k}">${v.b?`<div class="hl" style="background:${v.b}"></div>`:''}<div class="mc-n"><span>${lbl}</span>${hol?`<small>${hol}</small>`:''}${lu}</div>${evh}<div class="mc-t${cfg.bul?' bul':''}" style="${v.c?'color:'+v.c:''}">${v.t?v.t.split('\n').map(l=>`<div class="ln">${esc(l)}</div>`).join(''):''}</div></div>`;
+      const evh=de.length?`<div class="mc-evs">${de.map(e=>`<div class="mc-ev" style="color:${e.c||EV_C[0]}">${kIco(e.kind)} ${esc(e.title)}${e.alarm&&e.kind!=='alarm'?' 🔔':''}</div>`).join('')}</div>`:'';
+      h+=`<div class="${cls.join(' ')}" data-d="${k}">${v.b?`<div class="hl" style="background:${v.b}"></div>`:''}<div class="mc-n"><span>${lbl}</span>${hol?`<small>${hol}</small>`:''}${lu}</div>${evh}<div class="mc-t${cfg.bul==='num'?' num':cfg.bul?' bul':''}" style="${v.c?'color:'+v.c:''}">${v.t?v.t.split('\n').map(l=>`<div class="ln">${esc(l)}</div>`).join(''):''}</div></div>`;
     }
     grid.innerHTML=h;renderUp();
     {const t=new Date();root.querySelector('.tdy').textContent=`오늘은 ${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WD[t.getDay()]}요일`}
@@ -416,7 +471,7 @@ function MyCal(host,store,opt){
       <div class="mc-row"><em>글자색</em>${NOTE_C.map(c=>`<button class="mc-sw" data-c="${c}" style="background:${c||'#fff'}"></button>`).join('')}</div>
       <div class="mc-row"><em>칸 강조</em>${NOTE_B.map(c=>`<button class="mc-sw ${c?'mcdk':'none'}" data-b="${c}" style="${c?`background:linear-gradient(${c},${c}),#0a8ee6`:''}"></button>`).join('')}
         <span class="mc-sp"></span><button class="mc-b" data-x="undo" style="display:none">↺ 되돌리기</button><button class="mc-b" data-x="clr">전체 삭제</button></div>
-      <div class="mc-edev">${evs.map(e=>`<div data-ev="${e.id}">${KIND[e.kind||'event'][0]} ${esc(e.title)} <span style="color:#8a8f9c">${esc(evDesc(e))}</span></div>`).join('')}</div>
+      <div class="mc-edev">${evs.map(e=>`<div data-ev="${e.id}">${kIco(e.kind)} ${esc(e.title)} <span style="color:#8a8f9c">${esc(evDesc(e))}</span></div>`).join('')}</div>
       <div class="mc-row"><button class="mc-b" data-x="addev" style="width:100%">＋ 이 날 생일·기념일·알림 추가</button></div>`;
     root.appendChild(el);
     ed={date:k,el,ta:el.querySelector('textarea'),c:v.c||'',b:v.b||'',orig:JSON.stringify({t:v.t||'',c:v.c||'',b:v.b||''})};
@@ -466,7 +521,7 @@ function MyCal(host,store,opt){
   function list(){
     const L=EV().map(e=>[nextOcc(e),e]).sort((a,b)=>a[0]-b[0]);
     pan.innerHTML=`<h4>🎂 생일·기념일·알림<button class="mc-b x" data-x="close">닫기</button></h4>
-      ${L.length?L.map(([n,e])=>`<div class="mc-li"><span>${KIND[e.kind||'event'][0]}</span><div class="g"><b style="color:${e.c==='#ffe066'||e.c==='#8ce99a'?'#1d2433':(e.c||'#1d2433')}">${esc(e.title)}</b><div class="d">${esc(evDesc(e))}${n<9999?` · ${n===0?'오늘':n===1?'내일':n+'일 후'}`:''}</div></div><button class="mc-b" data-ed="${e.id}">수정</button></div>`).join(''):'<div style="color:#8a8f9c;font-size:13px;padding:14px 4px">아직 없어요. 생일·기념일·알림을 만들어 보세요.</div>'}
+      ${L.length?L.map(([n,e])=>`<div class="mc-li"><span>${kIco(e.kind)}</span><div class="g"><b style="color:${e.c==='#ffe066'||e.c==='#8ce99a'?'#1d2433':(e.c||'#1d2433')}">${esc(e.title)}</b><div class="d">${esc(evDesc(e))}${n<9999?` · ${n===0?'오늘':n===1?'내일':n+'일 후'}`:''}</div></div><button class="mc-b" data-ed="${e.id}">수정</button></div>`).join(''):'<div style="color:#8a8f9c;font-size:13px;padding:14px 4px">아직 없어요. 생일·기념일·알림을 만들어 보세요.</div>'}
       <div class="mc-row"><button class="mc-b pri" data-x="new" style="width:100%">＋ 새로 만들기</button></div>`;
     pan.onclick=e=>{const t=e.target.closest('button');if(!t)return;
       if(t.dataset.x==='close')closePan();else if(t.dataset.x==='new')form(null,{date:key(new Date())});else if(t.dataset.ed)form(EV().find(x=>x.id===t.dataset.ed))};
@@ -530,7 +585,7 @@ function MyCal(host,store,opt){
     close();
     if(!alEl){alEl=document.createElement('div');alEl.className='mc-pop mc-al';root.appendChild(alEl);alEl._items=[]}
     alEl._items=alEl._items.concat(due);
-    alEl.innerHTML=`<h4>🔔 알림</h4>${alEl._items.map(([e,pre])=>`<div class="it">${KIND[e.kind||'event'][0]} ${esc(e.title)}<small>${pre?pre+'일 후':'오늘'} · ${esc(evDesc(e))}</small></div>`).join('')}<div class="mc-row"><span class="mc-sp"></span><button class="mc-b pri" data-x="ok">확인</button></div>`;
+    alEl.innerHTML=`<h4>🔔 알림</h4>${alEl._items.map(([e,pre])=>`<div class="it">${kIco(e.kind)} ${esc(e.title)}<small>${pre?pre+'일 후':'오늘'} · ${esc(evDesc(e))}</small></div>`).join('')}<div class="mc-row"><span class="mc-sp"></span><button class="mc-b pri" data-x="ok">확인</button></div>`;
     alEl.querySelector('[data-x=ok]').onclick=()=>{alEl.remove();alEl=null;if(opt.onAlarm)opt.onAlarm(false)};
     try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(0.25,A.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+t+0.3);o.start(A.currentTime+t);o.stop(A.currentTime+t+0.3)})}catch(e){}
     if(opt.onAlarm)opt.onAlarm(true);
@@ -674,6 +729,21 @@ const cal=EDITOR?{editing:()=>true,busy:()=>false,render(){},close(){},closeAll(
 $('bRe').onclick=()=>{LAST='';st('saving','확인 중…');pull(true)};
 
 /* ---------- 설정 (핸드폰은 바로, 바탕화면은 비밀번호 확인 후) ---------- */
+/* ===== 문의 (2026-12-27): 수학노트와 같은 app_feedback 표 · env가 '바탕화면 달력'으로 시작 → 원장님 학원관리 '바탕화면 달력 문의'에 모임 ===== */
+function fbDev(){let id='';try{id=localStorage.getItem('mc_fbdev')||'';if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('mc_fbdev',id)}}catch(e){id='x'+Date.now().toString(36)}return id}
+function fbEnv(){const ua=navigator.userAgent;return '바탕화면 달력 · '+(isDesk()?'PC 프로그램':/Android/i.test(ua)?'안드로이드':/iPhone|iPad/i.test(ua)?'아이폰·아이패드':'웹')}
+async function fbApi(path,body){const r=await fetch(SUPA.url+'/rest/v1/'+path,{method:'POST',headers:{apikey:SUPA.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+function fbWire(box){const q=s=>box.querySelector(s);if(!q('.sFb'))return;const T=q('.fbT'),B=q('.fbSend'),M=q('.fbMsg'),L=q('.fbList');
+  const E=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const when=v=>{const d=new Date(v);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  const paint=a=>{L.innerHTML=a&&a.length?a.map(f=>`<div class="fbIt"><div class="t"><span>${when(f.created_at)}</span>${f.reply?'<b class="ok">답장 왔어요</b>':'<b>확인 중</b>'}</div><div class="q">${E(f.body)}</div>${f.reply?`<div class="r"><em>답장</em>${E(f.reply)}</div>`:''}</div>`).join(''):'<div class="fbNone">아직 보낸 문의가 없어요.</div>'};
+  const load=async()=>{try{const a=await fbApi('rpc/fb_mine',{p_device:fbDev()});paint((a||[]).filter(f=>String(f.env||'').startsWith('바탕화면 달력')).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at))))}catch(e){}};
+  B.onclick=async()=>{const t=T.value.trim();if(!t){M.className='fbMsg err';M.textContent='내용을 적어 주세요';T.focus();return}
+    B.disabled=true;M.className='fbMsg';M.textContent='보내는 중…';
+    try{await fbApi('app_feedback',{device_id:fbDev(),name:(SES&&SES.email)||null,body:t,app_ver:'mycal',env:fbEnv(),lang:'ko'});T.value='';M.textContent='보냈어요. 고마워요!';load()}
+    catch(e){M.className='fbMsg err';M.textContent='못 보냈어요. 인터넷 연결을 확인해 주세요'}
+    B.disabled=false};
+  load()}
 function buildSettings(box){
   box.innerHTML='';box.appendChild($('sTpl').content.cloneNode(true));
   const q=s=>box.querySelector(s),c=cal.cfg;
@@ -690,19 +760,20 @@ function buildSettings(box){
   q('.sEfs').oninput=e=>{q('.sEfsV').textContent=e.target.value+'px';cal.setCfg({efs:+e.target.value})};
   q('.sLh').oninput=e=>{q('.sLhV').textContent=(+e.target.value).toFixed(2);cal.setCfg({lh:+e.target.value})};
   q('.sWk').oninput=e=>cal.setCfg({wk:e.target.value});q('.sWe').oninput=e=>cal.setCfg({we:e.target.value});q('.sFg').oninput=e=>cal.setCfg({fg:e.target.value});
-  q('.sCa').value=c.ca;q('.sCaV').textContent=Math.round(c.ca*100)+'%';q('.sBul').checked=c.bul!==false;
+  q('.sCa').value=c.ca;q('.sCaV').textContent=Math.round(c.ca*100)+'%';
   q('.sCa').oninput=e=>{q('.sCaV').textContent=Math.round(e.target.value*100)+'%';cal.setCfg({ca:+e.target.value})};
-  q('.sBul').onchange=e=>cal.setCfg({bul:e.target.checked});
+  {const bc=q('.sBulC'),cur=c.bul==='num'?'num':c.bul===false?'0':'1';bc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));
+   bc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cal.setCfg({bul:v==='num'?'num':v==='1'});bc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}  /* 2026-12-27 없음·점·숫자 */
   q('.sReset').onclick=()=>{const D=MyCal.DEF;cal.setCfg({wk:D.wk,we:D.we,fg:D.fg,ca:D.ca});q('.sWk').value=D.wk;q('.sWe').value=D.we;q('.sFg').value=D.fg;q('.sCa').value=D.ca;q('.sCaV').textContent=Math.round(D.ca*100)+'%'};
-  q('.sInfo').innerHTML=`로그인: ${(SES&&SES.email)||'-'}<br>마지막 저장·확인: ${lastOk?hhmm(lastOk):'아직 없음'}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}<br>안 보낸 내용: ${Object.keys(PEND).length}개<br>바탕화면 프로그램 연결: ${isDesk()?'됨':'아님'}`;
+  q('.sInfo').innerHTML=`<b>${(SES&&SES.email)||'로그인 안 됨'}</b> · 저장 ${lastOk?hhmm(lastOk):'아직 없음'}${Object.keys(PEND).length?` · <b style="color:#b45309">안 보낸 내용 ${Object.keys(PEND).length}개</b>`:''}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}`;  /* 2026-12-27 계정 칸 한 줄로 */
   q('.sOut').onclick=()=>{Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sQuit').onclick=()=>py('quit');
+  fbWire(box);
   /* 2026-12-18 새 설정 화면: 누르는 버튼·색 묶음·＋/− (값은 원래 칸에 넣고 원래 연결을 그대로 씀) */
   const fire=(el,t)=>el.dispatchEvent(new Event(t,{bubbles:true}));
   const mc=q('.sModeC');mc.innerHTML=MyCal.MODES.map(m=>`<button data-v="${m[0]}">${m[1]}</button>`).join('');
   const chipSync=(wrap,val)=>wrap.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===val));
   chipSync(mc,c.mode);mc.onclick=e=>{const b=e.target.closest('button');if(!b)return;q('.sMode').value=b.dataset.v;fire(q('.sMode'),'change');chipSync(mc,b.dataset.v)};
-  const pc=q('.sPinC');chipSync(pc,'image');pc.onclick=e=>{const b=e.target.closest('button');if(!b)return;q('.sPin').value=b.dataset.v;fire(q('.sPin'),'change');chipSync(pc,b.dataset.v)};
   box.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{const r=q('.'+b.dataset.t),st=+r.step||1;
     r.value=Math.min(+r.max,Math.max(+r.min,Math.round((+r.value+st*(+b.dataset.d))*100)/100));fire(r,'input')});
   const TH=[['파랑','#0a8ee6','#0a1d4a','#ffffff'],['남색','#27408b','#101a3d','#ffffff'],['초록','#1f8a5b','#0f3d2e','#ffffff'],['보라','#6a4fc4','#2a1f5c','#ffffff'],['회색','#5b6474','#232936','#ffffff']];
@@ -710,12 +781,10 @@ function buildSettings(box){
   const thSync=()=>th.querySelectorAll('button').forEach(b=>{const t=TH[b.dataset.i];b.classList.toggle('on',q('.sWk').value.toLowerCase()===t[1]&&q('.sWe').value.toLowerCase()===t[2])});
   thSync();th.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.i];q('.sWk').value=t[1];q('.sWe').value=t[2];q('.sFg').value=t[3];cal.setCfg({wk:t[1],we:t[2],fg:t[3]});thSync()};
   ['.sWk','.sWe'].forEach(k=>q(k).addEventListener('input',thSync));q('.sReset').addEventListener('click',thSync);
-  if(isDesk())Promise.resolve(py('get_cfg')).then(g=>{if(g)chipSync(pc,['bottom','embed'].includes(g.pin)?g.pin:'image')});
   if(isDesk()){
-    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;q('.sPin').value=['bottom','embed'].includes(g.pin)?g.pin:'image'});
+    Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;});
     q('.sOp').oninput=e=>{q('.sOpV').textContent=e.target.value+'%';py('set_opacity',+e.target.value)};
     q('.sAuto').onchange=e=>py('set_autostart',e.target.checked);
-    q('.sPin').onchange=e=>py('set_pin_mode',e.target.value);
   }
 }
 $('bCfg').onclick=()=>{
