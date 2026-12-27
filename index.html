@@ -865,6 +865,13 @@ $('bCfg').onclick=()=>{
 $('cOk').onclick=()=>$('cfg').classList.remove('on');
 $('cfg').addEventListener('pointerdown',e=>{if(e.target===$('cfg'))$('cfg').classList.remove('on')});
 $('pwCancel').onclick=()=>{$('pwBox').classList.remove('on');setTimeout(maybePin,50)};
+/* 2026-12-28 안드로이드 앱: 폰 뒤로 단추 — 열린 창부터 닫고(적던 일정은 저장), 다 닫혀 있으면 앱을 내려 둠 */
+try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App){document.documentElement.classList.add('andApp');C.Plugins.App.addListener('backButton',()=>{
+  if(cal.editing&&cal.editing()){document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return}
+  if($('pwBox').classList.contains('on')){$('pwCancel').click();return}
+  if($('cfg').classList.contains('on')){$('cfg').classList.remove('on');return}
+  if($('edit').classList.contains('on')){endEdit();return}
+  C.Plugins.App.minimizeApp()})}}catch(e){}
 $('pwIn').onkeydown=e=>{if(e.key==='Enter')$('pwOk').click()};
 $('pwOk').onclick=async()=>{
   $('pwErr').textContent='';
