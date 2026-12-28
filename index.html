@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
+<script>try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())document.documentElement.classList.add('andApp')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#13224a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,6 +37,12 @@ html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:borde
 #bar button{background:none;border:0;color:#fff;font:inherit;font-size:14px;cursor:pointer;padding:0 6px;opacity:.85}
 #bar button:hover{opacity:1;background:rgba(255,255,255,.15)}
 #host{flex:1;display:flex;padding:4px 6px 6px;min-height:0;overflow:auto}
+/* 2026-12-28 안드로이드 앱: 폰 위쪽 상태 표시줄(시계·배터리)과 아래 단추줄에 가리지 않게, 위 막대·단추도 손가락 크기로 */
+html.andApp #wrap{box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+html.andApp .ov,html.andApp #edit{padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));box-sizing:border-box}
+html.andApp #bar{height:40px;font-size:15px}
+html.andApp #st{font-size:13px}
+html.andApp #bar button{font-size:22px;min-width:44px;height:40px}
 .ov{position:fixed;inset:0;background:rgba(10,18,40,.75);display:none;align-items:center;justify-content:center;z-index:100}
 .ov.on{display:flex}
 .box{background:#fff;color:#1d2433;border:1px solid #dfe3ec;border-radius:12px;padding:18px;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13px;user-select:text}
