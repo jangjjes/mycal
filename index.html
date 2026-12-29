@@ -329,6 +329,7 @@ const CSS=`
 .mc-memo .mh button{width:44px;height:38px;font-size:20px;line-height:1;border-radius:0}
 .mc-memo .mf{height:40px;border-top:1px solid rgba(0,0,0,.09);padding:0 4px;gap:2px}
 .mc-memo .mf button{width:40px;height:34px;font-size:16px}
+.mc-memo .mh .pin{font-size:15px;opacity:.28;filter:grayscale(1)}.mc-memo .mh .pin.on{opacity:1;filter:none}
 .mc-memo .mh button:hover,.mc-memo .mf button:hover,.mc-memo .mf button.on{background:rgba(0,0,0,.1)}
 .mc-memo .me{flex:1;min-height:0;overflow:auto;outline:none;padding:12px 14px;font-size:15px;line-height:1.6;color:#222;user-select:text;-webkit-user-select:text;word-break:break-word;cursor:text}
 .mc-memo .me>div{position:relative;padding-left:25px;min-height:1.6em}
@@ -339,17 +340,17 @@ const CSS=`
 .mc-memo .me.emp>div:first-child::after{content:'메모를 적으세요';position:absolute;left:25px;top:0;color:rgba(0,0,0,.35);pointer-events:none}
 .mc-memo .me.emp>div.n:first-child::after{left:1px}
 .mc-memo .ml{flex:1;overflow:auto;min-height:0;padding:10px}
-.mc-memo .ml .mi{display:block;width:100%;text-align:left;color:#1d2433;border:1px solid rgba(0,0,0,.1);border-radius:6px;padding:9px 11px;margin-bottom:6px}
+.mc-memo .lb{font-size:12px;color:#7a8194;margin:2px 2px 6px}.mc-memo .ml .cs{margin-bottom:12px;border:1px solid rgba(0,0,0,.08)}
+.mc-memo .mr{display:flex;align-items:stretch;border:1px solid rgba(0,0,0,.1);border-radius:6px;margin-bottom:6px;overflow:hidden}
+.mc-memo .ml .mi{flex:1;min-width:0;text-align:left;color:#1d2433;padding:9px 11px;border-radius:0}.mc-memo .ml .mi:hover{background:rgba(0,0,0,.04)}
+.mc-memo .ml .mx{flex:none;min-width:52px;padding:0 10px;font-size:13px;color:#d9342b;border-left:1px solid rgba(0,0,0,.08);border-radius:0}.mc-memo .ml .mx.sure{background:#d9342b;color:#fff}
 .mc-memo .mi b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-memo .mi span{display:block;font-size:12px;color:#5d6475;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .mc-memo .mm{position:absolute;left:0;right:0;top:0;z-index:3;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none}
 .mc-memo .mm.on{display:block}
-.mc-memo .mm.pk .it{display:none}
 .mc-memo .mm .pt{display:none;padding:9px 14px 7px;font-size:13px;color:#5d6475}.mc-memo .mm.pk .pt{display:block}
-.mc-memo .mm .cs{display:grid;grid-template-columns:repeat(7,1fr)}
-.mc-memo .mm .cs button{height:38px;border-radius:0;font-size:16px}
-.mc-memo .mm .it{display:block;width:100%;text-align:left;padding:11px 14px;font-size:14px;border-radius:0;border-top:1px solid #eef0f5}
-.mc-memo .mm .it:hover{background:#f2f4f9}.mc-memo .mm .it.dan{color:#d9342b}
+.mc-memo .cs{display:grid;grid-template-columns:repeat(7,1fr)}
+.mc-memo .cs button{height:38px;border-radius:0;font-size:16px}
 @media (max-width:700px){.mc-memo .me{font-size:16px}}
 @media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
@@ -591,26 +592,48 @@ function MyCal(host,store,opt){
   me.openMemo=()=>openMemo();me.memoStart=(id,c)=>{const n=!store.getMemo(id);openMemo(id,c);if(n)setTimeout(()=>{const E=memoEl('.me');if(E){E.focus();getSelection().collapse(E.firstChild,0)}},50)};me.memoFlush=memoFlush;
   if(window.visualViewport&&!opt.memoWin)window.visualViewport.addEventListener('resize',memoFit);
   const canX=()=>{const p=window.pywebview&&window.pywebview.api;return !opt.memoWin||!!(p&&p.memo_close)};   /* 예전 PC 프로그램은 창에 X가 따로 있음 */
-  const memoHd=dots=>`<div class="mh"><button data-x="new" title="새 메모">＋</button><span class="mc-sp"></span>${dots?'<button data-x="menu" title="색·목록·삭제">⋯</button>':''}${canX()?'<button data-x="close" title="닫기">✕</button>':''}</div>`;
+  const memoHd=dots=>`<div class="mh"><button data-x="new" title="새 메모">＋</button><span class="mc-sp"></span>${opt.memoWin&&window.pywebview?'<button class="pin" data-x="top">📌</button>':''}${dots?'<button data-x="menu" title="메모 목록·색·삭제">⋯</button>':''}${canX()?'<button data-x="close" title="닫기">✕</button>':''}</div>`;
   const MCS=()=>`<div class="pt">새 메모 색을 고르세요</div><div class="cs">${MEMO_C.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
   const memoPick=()=>{const m=memoEl('.mm');m.classList.add('on','pk');m.querySelectorAll('[data-c]').forEach(b=>{b.textContent=''})};
   const memoNew=c=>{memoEl('.mm').classList.remove('on','pk');c=c===MEMO_C[0]?'':c;const p=window.pywebview&&window.pywebview.api;
     if(opt.memoWin&&p&&p.memo_new){memoFlush();if(me.memoPaint&&memoId)me.memoPaint();py('memo_new',c)}else memoForm(null,c)};
+  /* 📌 늘 맨 위: 켜지면 진하게, 꺼지면 흐리게 */
+  const pinPaint=()=>{const t=memoEl('[data-x=top]');if(t){t.classList.toggle('on',!!me.memoTop);t.title=me.memoTop?'늘 맨 위에 두기 — 켜짐 (누르면 꺼짐)':'늘 맨 위에 두기 — 꺼짐 (누르면 켜짐)'}};
+  const pinTog=()=>{me.memoTop=!me.memoTop;py('memo_top',me.memoTop);pinPaint()};
+  const memoGrab=e=>{if(opt.memoWin&&e.button===0&&!e.target.closest('button')){e.preventDefault();py('memo_drag','move')}};
   const memoX=()=>{if(opt.memoWin){memoFlush();py('memo_close')}else closePan()};
+  let memoBack=null,memoBackC='';   /* 목록을 열기 전에 이 창에 있던 메모 */
+  /* 목록에서 고른 메모: PC는 새 창(이미 떠 있으면 그 창을 앞으로)으로 열고, 이 창은 보던 메모로 돌아감. 폰·탭은 그 자리에서 */
+  const memoGo=id=>{const p=window.pywebview&&window.pywebview.api,b=memoBack;
+    if(opt.memoWin&&p&&p.memo_show&&b&&b!==id&&store.getMemo(b)){py('memo_show',id,(store.getMemo(id)||{}).c||'');memoForm(b)}
+    else if(opt.memoWin&&p&&p.memo_front)Promise.resolve(p.memo_front(id)).then(f=>{if(f)memoX();else if(!memoId)memoForm(id)});   /* 이 창의 메모를 지운 뒤: 이미 떠 있는 메모면 그 창으로 */
+    else memoForm(id)};
+  /* ⋯ : 메모 목록. 맨 위는 보던 메모의 색, 아래는 메모마다 [삭제] (두 번 눌러야 지워짐). ⋯를 다시 누르면 보던 메모로 */
+  let memoSure=null;
   function memoList(){
-    memoFlush();memoId=null;memoAuto=false;pan.style.setProperty('--mbg','#ffffff');
-    pan.innerHTML=memoHd(false)+`<div class="ml">${store.memos().map(m=>{const h=memoTxt(m);return `<button class="mi" data-m="${esc(m.id)}" style="background:${memoBg(m.c)}"><b>${esc(h[0]||'(빈 메모)')}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button>`}).join('')||'<div style="color:#8a8f9c;font-size:13px;padding:10px 4px">메모가 없어요. ＋를 눌러 적어 보세요.</div>'}</div><div class="mm">${MCS()}</div>`;
+    memoFlush();if(memoId){memoBack=memoId;memoBackC=memoC}memoId=null;clearTimeout(memoSure);memoSure=null;memoAuto=false;pan.style.setProperty('--mbg','#ffffff');
+    const cur=memoBack&&store.getMemo(memoBack),L=store.memos();
+    pan.innerHTML=memoHd(true)+`<div class="ml">${cur?`<div class="lb">보던 메모 색 바꾸기</div><div class="cs">${MEMO_C.map(c=>`<button data-k="${c}" style="background:${c}">${c===memoBg(cur.c)?'✓':''}</button>`).join('')}</div>`:''}<div class="lb">메모 목록</div>${L.map(m=>{const h=memoTxt(m);return `<div class="mr" style="background:${memoBg(m.c)}"><button class="mi" data-m="${esc(m.id)}"><b>${esc(h[0]||'(빈 메모)')}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button><button class="mx" data-del="${esc(m.id)}">삭제</button></div>`}).join('')||'<div style="color:#8a8f9c;font-size:13px;padding:4px">메모가 없어요. ＋를 눌러 적어 보세요.</div>'}</div><div class="mm">${MCS()}</div>`;pinPaint();
+    pan.querySelector('.mh').onmousedown=memoGrab;
     pan.onclick=e=>{const t=e.target.closest('button');if(!t){if(!e.target.closest('.mm'))memoEl('.mm').classList.remove('on','pk');return}
-      if(t.dataset.c)memoNew(t.dataset.c);else if(t.dataset.x==='close')memoX();else if(t.dataset.x==='new')memoPick();else if(t.dataset.m)memoForm(t.dataset.m)};
+      const x=t.dataset.x,b=memoBack,m=b&&store.getMemo(b);
+      if(x==='top')pinTog();else if(t.dataset.c)memoNew(t.dataset.c);else if(x==='close')memoX();else if(x==='new')memoPick();
+      else if(x==='menu'){if(b&&!store.memoGone(b))memoForm(b,memoBackC);else if(L.length)memoForm(L[0].id)}
+      else if(t.dataset.k){if(m){const c=t.dataset.k===MEMO_C[0]?'':t.dataset.k;store.setMemo(b,Object.assign({},m,{c,at:Date.now()}));memoForm(b)}}
+      else if(t.dataset.del){
+        if(!t.classList.contains('sure')){pan.querySelectorAll('.mx.sure').forEach(v=>{v.classList.remove('sure');v.textContent='삭제'});t.classList.add('sure');t.textContent='한 번 더';
+          clearTimeout(memoSure);memoSure=setTimeout(()=>{memoSure=null;t.classList.remove('sure');t.textContent='삭제'},3000);return}
+        const y=memoEl('.ml').scrollTop;store.setMemo(t.dataset.del,{del:1,at:Date.now()});memoList();memoEl('.ml').scrollTop=y}
+      else if(t.dataset.m)memoGo(t.dataset.m)};
   }
   function memoForm(id,nc){   /* nc: 새 메모의 색 */
     memoFlush();const m=(id&&store.getMemo(id))||{t:'',c:nc===undefined?'#fff6cf':nc};memoId=id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));memoDirty=false;memoComp=false;memoAuto=false;memoC=m.c||'';
     try{localStorage.setItem(LASTK,memoId)}catch(e){}py('memo_id',memoId,memoC);
     pan.innerHTML=memoHd(true)+`<div class="me" contenteditable="true" lang="ko" spellcheck="false"></div>
       <div class="mf"><button data-f="bold" title="굵게"><b>B</b></button><button data-f="italic" title="기울임"><i>I</i></button><button data-f="underline" title="밑줄"><u>U</u></button><button data-f="strikeThrough" title="취소선"><s>ab</s></button><button data-x="chk" title="이 줄 체크 네모 빼기·넣기">☑</button></div>
-      <div class="mm">${MCS()}<button class="it" data-x="list">📋 메모 목록</button>${opt.memoWin&&window.pywebview?'<button class="it" data-x="top"></button>':''}<button class="it dan" data-x="del">🗑 메모 삭제</button></div>`;
+      <div class="mm">${MCS()}</div>`;
     const E=memoEl('.me'),MM=memoEl('.mm');memoDraw(memoLoad(m));
-    const paint=me.memoPaint=()=>{pan.style.setProperty('--mbg',memoBg(memoC));pan.querySelectorAll('[data-c]').forEach(b=>{b.textContent=b.dataset.c===memoBg(memoC)?'✓':''});const t=memoEl('[data-x=top]');if(t)t.textContent=me.memoTop?'📌 늘 맨 위에 두기 — 켜짐':'📌 늘 맨 위에 두기 — 꺼짐'};paint();
+    const paint=me.memoPaint=()=>{pan.style.setProperty('--mbg',memoBg(memoC));pan.querySelectorAll('[data-c]').forEach(b=>{b.textContent=b.dataset.c===memoBg(memoC)?'✓':''});pinPaint()};paint();
     const lineOf=n=>{while(n&&n.parentNode!==E)n=n.parentNode;return n&&n.nodeType===1?n:null};
     const curs=()=>{const s=getSelection();if(!s.rangeCount||!E.contains(s.anchorNode))return [];const r=s.getRangeAt(0),a=[...E.children].filter(x=>r.intersectsNode(x));return a};
     /* 줄은 늘 <div> 하나씩 (다 지우거나 붙여넣어 틀이 깨졌을 때 바로잡음) */
@@ -632,28 +655,24 @@ function MyCal(host,store,opt){
     const act=()=>{pan&&pan.querySelectorAll('[data-f]').forEach(b=>{let v=false;try{v=document.activeElement===E&&document.queryCommandState(b.dataset.f)}catch(e){}b.classList.toggle('on',v)})};
     E.onkeyup=E.onmouseup=act;
     memoEl('.mf').onmousedown=e=>e.preventDefault();   /* 고른 글자가 풀리지 않게 */
-    pan.querySelector('.mh').onmousedown=e=>{if(opt.memoWin&&e.button===0&&!e.target.closest('button')){e.preventDefault();py('memo_drag','move')}};
-    let sure=null;
+    pan.querySelector('.mh').onmousedown=memoGrab;
     pan.onclick=e=>{const t=e.target.closest('button');if(!t){if(!e.target.closest('.mm')){MM.classList.remove('on','pk');paint()}return}const x=t.dataset.x;
       if(t.dataset.c&&MM.classList.contains('pk')){memoNew(t.dataset.c);return}
-      MM.classList.remove('pk');paint();if(x!=='menu'&&x!=='del'&&x!=='top')MM.classList.remove('on');
+      MM.classList.remove('on','pk');paint();
       if(t.dataset.f){if(document.activeElement!==E)E.focus();document.execCommand('styleWithCSS',false,false);document.execCommand(t.dataset.f);act();memoTouch()}
-      else if(t.dataset.c){memoC=t.dataset.c===MEMO_C[0]?'':t.dataset.c;paint();memoTouch();py('memo_id',memoId,memoC)}
-      else if(x==='menu')MM.classList.add('on');
-      else if(x==='close')memoX();else if(x==='list')memoList();else if(x==='new')memoPick();
-      else if(x==='top'){me.memoTop=!me.memoTop;py('memo_top',me.memoTop);paint()}
-      else if(x==='chk'){const a=curs(),on=a.some(l=>!l.classList.contains('n'));a.forEach(l=>{l.classList.toggle('n',on);if(on)l.classList.remove('d')});if(a.length){memoEmp();memoTouch()}}
-      else if(x==='del'){if(!sure){t.textContent='한 번 더 누르면 삭제돼요';sure=setTimeout(()=>{sure=null;t.textContent='🗑 메모 삭제'},3000);return}
-        clearTimeout(sure);clearTimeout(memoT);memoDirty=false;if(store.getMemo(memoId))store.setMemo(memoId,{del:1,at:Date.now()});memoList()}};
+      else if(x==='menu')memoList();
+      else if(x==='close')memoX();else if(x==='new')memoPick();
+      else if(x==='top')pinTog();
+      else if(x==='chk'){const a=curs(),on=a.some(l=>!l.classList.contains('n'));a.forEach(l=>{l.classList.toggle('n',on);if(on)l.classList.remove('d')});if(a.length){memoEmp();memoTouch()}}};
     if(!id)setTimeout(()=>{if(E.isConnected){E.focus();getSelection().collapse(E.firstChild,0)}},0);
     if(opt.onOpen&&!opt.memoWin)opt.onOpen();
   }
   /* 다른 기기에서 고친 메모가 오면 열려 있는 화면도 바꿈. 지금 적는 중이면 건드리지 않음 */
-  me.memoReset=()=>{clearTimeout(memoT);memoDirty=false;memoId=null;if(pan)memoList()};
+  me.memoReset=()=>{clearTimeout(memoT);memoDirty=false;memoId=memoBack=null;if(pan)memoList()};
   me.memoSync=()=>{if(!pan||!pan.classList.contains('mc-memo')||memoDirty||memoComp)return;
-    if(!memoId){const l=memoEl('.ml'),y=l?l.scrollTop:0;memoList();if(memoEl('.ml'))memoEl('.ml').scrollTop=y;return}
+    if(!memoId){if(memoSure||memoEl('.mm.on'))return;const l=memoEl('.ml'),y=l?l.scrollTop:0;memoList();if(memoEl('.ml'))memoEl('.ml').scrollTop=y;return}
     const m=store.getMemo(memoId);
-    if(!m){if(store.memoGone(memoId))memoList();else if(memoAuto&&store.memos().length)memoLast();return}
+    if(!m){if(store.memoGone(memoId)){if(canX()&&opt.memoWin)memoX();else memoList()}else if(memoAuto&&store.memos().length)memoLast();return}
     const N=memoLoad(m);
     if(JSON.stringify(N)!==JSON.stringify(memoRead())){const E=memoEl('.me'),y=E.scrollTop,s=getSelection();let li=-1,o=0;
       if(document.activeElement===E&&s.rangeCount&&E.contains(s.anchorNode)){li=[...E.children].findIndex(x=>x.contains(s.anchorNode));if(li>=0){const r=document.createRange();r.setStart(E.children[li],0);r.setEnd(s.anchorNode,s.anchorOffset);o=r.toString().length}}
