@@ -544,6 +544,7 @@ function MyCal(host,store,opt){
     const R=root.getBoundingClientRect(),C=cell.getBoundingClientRect(),W=Math.min(360,R.width-8),H=el.offsetHeight||390;el.style.width=W+'px';
     let left,top;
     if(R.width<520){left=Math.max(0,(R.width-W)/2);top=4;const ta=el.querySelector('textarea');if(ta)ta.style.height=Math.max(240,Math.min(R.height*0.5,420))+'px'}
+    else if(opt.over&&opt.over()){left=Math.max(0,Math.min(C.left-R.left,R.width-W));top=C.top-R.top}   /* 2026-12-29 PC 바탕화면: 깨어 있을 때도 옆이 아니라 그 칸 자리에 */
     else{left=C.right-R.left+6;if(left+W>R.width)left=C.left-R.left-W-6;if(left<0)left=Math.max(0,(R.width-W)/2);top=C.top-R.top}
     if(top+H>R.height)top=Math.max(0,R.height-H);
     el.style.left=left+'px';el.style.top=top+'px';
@@ -962,7 +963,7 @@ function readMailLink(){
   Auth.keep({access_token:a,refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600,user:{id:b.sub,email:b.email}});
   return {type:p.get('type')||''}}
 
-const cal=EDITOR?{editing:()=>true,busy:()=>false,render(){},close(){},closeAll(){},checkAlarms(){},openAt(){},setCfg(){},cfg:{}}:MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true,
+const cal=EDITOR?{editing:()=>true,busy:()=>false,render(){},close(){},closeAll(){},checkAlarms(){},openAt(){},setCfg(){},cfg:{}}:MyCal($('host'),store,{cfgKey:'mc_cfg',over:()=>isDesk(),closeOnBlur:true,
   memoWin:MEMOW,openMemo:()=>{const p=PY();if(MEMOW||!p||!p.memo_open)return false;p.memo_open();return true},   /* PC 프로그램이면 메모를 따로 창으로 */
   onAlarm:on=>py('alarm',!!on),
   onOpen:()=>py('set_korean'),
