@@ -344,6 +344,8 @@ const CSS=`
 .mc-memo .mi span{display:block;font-size:12px;color:#5d6475;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .mc-memo .mm{position:absolute;left:0;right:0;top:0;z-index:3;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none}
 .mc-memo .mm.on{display:block}
+.mc-memo .mm.pk .it{display:none}
+.mc-memo .mm .pt{display:none;padding:9px 14px 7px;font-size:13px;color:#5d6475}.mc-memo .mm.pk .pt{display:block}
 .mc-memo .mm .cs{display:grid;grid-template-columns:repeat(7,1fr)}
 .mc-memo .mm .cs button{height:38px;border-radius:0;font-size:16px}
 .mc-memo .mm .it{display:block;width:100%;text-align:left;padding:11px 14px;font-size:14px;border-radius:0;border-top:1px solid #eef0f5}
@@ -581,28 +583,32 @@ function MyCal(host,store,opt){
     if(!L.some(x=>plain(x).trim())&&!store.getMemo(memoId))return;
     store.setMemo(memoId,{L,t,c:memoC,at:Date.now()})}
   function memoTouch(){memoDirty=true;memoAuto=false;clearTimeout(memoT);memoT=setTimeout(memoFlush,opt.memoWin?300:700)}
-  function openMemo(){if(opt.memoWin&&pan)return;closePan();pan=document.createElement('div');pan.className='mc-pop mc-pan mc-memo';root.appendChild(pan);memoLast();if(!opt.memoWin)memoFit()}
+  function openMemo(id,c){if(opt.memoWin&&pan)return;closePan();pan=document.createElement('div');pan.className='mc-pop mc-pan mc-memo';root.appendChild(pan);if(id)memoForm(id,c);else memoLast();if(!opt.memoWin)memoFit()}
   function memoLast(){let k='';try{k=localStorage.getItem(LASTK)||''}catch(e){}const L=store.memos();
     if(k&&store.getMemo(k))memoForm(k);else if(L.length)memoForm(L[0].id);else{memoForm(null);memoAuto=true}}
   function memoFit(){const v=window.visualViewport;if(!v||!pan||!pan.classList.contains('mc-memo'))return;   /* 폰 자판이 올라오면 그만큼 줄임 */
     pan.style.maxHeight='';const h=v.offsetTop+v.height-pan.getBoundingClientRect().top-6;if(h>150&&h<pan.offsetHeight)pan.style.maxHeight=h+'px'}
-  me.openMemo=openMemo;me.memoFlush=memoFlush;
+  me.openMemo=()=>openMemo();me.memoStart=(id,c)=>{const n=!store.getMemo(id);openMemo(id,c);if(n)setTimeout(()=>{const E=memoEl('.me');if(E){E.focus();getSelection().collapse(E.firstChild,0)}},50)};me.memoFlush=memoFlush;
   if(window.visualViewport&&!opt.memoWin)window.visualViewport.addEventListener('resize',memoFit);
   const canX=()=>{const p=window.pywebview&&window.pywebview.api;return !opt.memoWin||!!(p&&p.memo_close)};   /* 예전 PC 프로그램은 창에 X가 따로 있음 */
   const memoHd=dots=>`<div class="mh"><button data-x="new" title="새 메모">＋</button><span class="mc-sp"></span>${dots?'<button data-x="menu" title="색·목록·삭제">⋯</button>':''}${canX()?'<button data-x="close" title="닫기">✕</button>':''}</div>`;
+  const MCS=()=>`<div class="pt">새 메모 색을 고르세요</div><div class="cs">${MEMO_C.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
+  const memoPick=()=>{const m=memoEl('.mm');m.classList.add('on','pk');m.querySelectorAll('[data-c]').forEach(b=>{b.textContent=''})};
+  const memoNew=c=>{memoEl('.mm').classList.remove('on','pk');c=c===MEMO_C[0]?'':c;const p=window.pywebview&&window.pywebview.api;
+    if(opt.memoWin&&p&&p.memo_new){memoFlush();if(me.memoPaint&&memoId)me.memoPaint();py('memo_new',c)}else memoForm(null,c)};
   const memoX=()=>{if(opt.memoWin){memoFlush();py('memo_close')}else closePan()};
   function memoList(){
     memoFlush();memoId=null;memoAuto=false;pan.style.setProperty('--mbg','#ffffff');
-    pan.innerHTML=memoHd(false)+`<div class="ml">${store.memos().map(m=>{const h=memoTxt(m);return `<button class="mi" data-m="${esc(m.id)}" style="background:${memoBg(m.c)}"><b>${esc(h[0]||'(빈 메모)')}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button>`}).join('')||'<div style="color:#8a8f9c;font-size:13px;padding:10px 4px">메모가 없어요. ＋를 눌러 적어 보세요.</div>'}</div>`;
-    pan.onclick=e=>{const t=e.target.closest('button');if(!t)return;
-      if(t.dataset.x==='close')memoX();else if(t.dataset.x==='new')memoForm(null);else if(t.dataset.m)memoForm(t.dataset.m)};
+    pan.innerHTML=memoHd(false)+`<div class="ml">${store.memos().map(m=>{const h=memoTxt(m);return `<button class="mi" data-m="${esc(m.id)}" style="background:${memoBg(m.c)}"><b>${esc(h[0]||'(빈 메모)')}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button>`}).join('')||'<div style="color:#8a8f9c;font-size:13px;padding:10px 4px">메모가 없어요. ＋를 눌러 적어 보세요.</div>'}</div><div class="mm">${MCS()}</div>`;
+    pan.onclick=e=>{const t=e.target.closest('button');if(!t){if(!e.target.closest('.mm'))memoEl('.mm').classList.remove('on','pk');return}
+      if(t.dataset.c)memoNew(t.dataset.c);else if(t.dataset.x==='close')memoX();else if(t.dataset.x==='new')memoPick();else if(t.dataset.m)memoForm(t.dataset.m)};
   }
-  function memoForm(id){
-    memoFlush();const m=(id&&store.getMemo(id))||{t:'',c:'#fff6cf'};memoId=id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));memoDirty=false;memoComp=false;memoAuto=false;memoC=m.c||'';
-    try{localStorage.setItem(LASTK,memoId)}catch(e){}
+  function memoForm(id,nc){   /* nc: 새 메모의 색 */
+    memoFlush();const m=(id&&store.getMemo(id))||{t:'',c:nc===undefined?'#fff6cf':nc};memoId=id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));memoDirty=false;memoComp=false;memoAuto=false;memoC=m.c||'';
+    try{localStorage.setItem(LASTK,memoId)}catch(e){}py('memo_id',memoId,memoC);
     pan.innerHTML=memoHd(true)+`<div class="me" contenteditable="true" lang="ko" spellcheck="false"></div>
       <div class="mf"><button data-f="bold" title="굵게"><b>B</b></button><button data-f="italic" title="기울임"><i>I</i></button><button data-f="underline" title="밑줄"><u>U</u></button><button data-f="strikeThrough" title="취소선"><s>ab</s></button><button data-x="chk" title="이 줄 체크 네모 빼기·넣기">☑</button></div>
-      <div class="mm"><div class="cs">${MEMO_C.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('')}</div><button class="it" data-x="list">📋 메모 목록</button>${opt.memoWin&&window.pywebview?'<button class="it" data-x="top"></button>':''}<button class="it dan" data-x="del">🗑 메모 삭제</button></div>`;
+      <div class="mm">${MCS()}<button class="it" data-x="list">📋 메모 목록</button>${opt.memoWin&&window.pywebview?'<button class="it" data-x="top"></button>':''}<button class="it dan" data-x="del">🗑 메모 삭제</button></div>`;
     const E=memoEl('.me'),MM=memoEl('.mm');memoDraw(memoLoad(m));
     const paint=me.memoPaint=()=>{pan.style.setProperty('--mbg',memoBg(memoC));pan.querySelectorAll('[data-c]').forEach(b=>{b.textContent=b.dataset.c===memoBg(memoC)?'✓':''});const t=memoEl('[data-x=top]');if(t)t.textContent=me.memoTop?'📌 늘 맨 위에 두기 — 켜짐':'📌 늘 맨 위에 두기 — 꺼짐'};paint();
     const lineOf=n=>{while(n&&n.parentNode!==E)n=n.parentNode;return n&&n.nodeType===1?n:null};
@@ -628,12 +634,13 @@ function MyCal(host,store,opt){
     memoEl('.mf').onmousedown=e=>e.preventDefault();   /* 고른 글자가 풀리지 않게 */
     pan.querySelector('.mh').onmousedown=e=>{if(opt.memoWin&&e.button===0&&!e.target.closest('button')){e.preventDefault();py('memo_drag','move')}};
     let sure=null;
-    pan.onclick=e=>{const t=e.target.closest('button');if(!t){if(!e.target.closest('.mm'))MM.classList.remove('on');return}const x=t.dataset.x;
-      if(x!=='menu'&&x!=='del'&&x!=='top')MM.classList.remove('on');
+    pan.onclick=e=>{const t=e.target.closest('button');if(!t){if(!e.target.closest('.mm')){MM.classList.remove('on','pk');paint()}return}const x=t.dataset.x;
+      if(t.dataset.c&&MM.classList.contains('pk')){memoNew(t.dataset.c);return}
+      MM.classList.remove('pk');paint();if(x!=='menu'&&x!=='del'&&x!=='top')MM.classList.remove('on');
       if(t.dataset.f){if(document.activeElement!==E)E.focus();document.execCommand('styleWithCSS',false,false);document.execCommand(t.dataset.f);act();memoTouch()}
-      else if(t.dataset.c){memoC=t.dataset.c===MEMO_C[0]?'':t.dataset.c;paint();memoTouch()}
+      else if(t.dataset.c){memoC=t.dataset.c===MEMO_C[0]?'':t.dataset.c;paint();memoTouch();py('memo_id',memoId,memoC)}
       else if(x==='menu')MM.classList.add('on');
-      else if(x==='close')memoX();else if(x==='list')memoList();else if(x==='new')memoForm(null);
+      else if(x==='close')memoX();else if(x==='list')memoList();else if(x==='new')memoPick();
       else if(x==='top'){me.memoTop=!me.memoTop;py('memo_top',me.memoTop);paint()}
       else if(x==='chk'){const a=curs(),on=a.some(l=>!l.classList.contains('n'));a.forEach(l=>{l.classList.toggle('n',on);if(on)l.classList.remove('d')});if(a.length){memoEmp();memoTouch()}}
       else if(x==='del'){if(!sure){t.textContent='한 번 더 누르면 삭제돼요';sure=setTimeout(()=>{sure=null;t.textContent='🗑 메모 삭제'},3000);return}
@@ -768,7 +775,7 @@ const T='my_calendar';
 const $=id=>document.getElementById(id);
 const EDITOR=document.documentElement.classList.contains('editor');
 const MEMOW=document.documentElement.classList.contains('memow');   /* PC에서 따로 연 메모 창: 메모만 다루고, 저장 자리도 따로 (달력 창과 서로 덮어쓰지 않게) */
-const LK=MEMOW?'_memo':'';
+const LK=MEMOW?'_memo'+((/[?&]w=(\d+)/.exec(location.search)||[])[1]||''):'';   /* 메모 창이 여러 개라 창 번호마다 따로 */
 const PY=()=>window.pywebview&&window.pywebview.api;
 const isDesk=()=>!!PY();
 function py(fn,...a){if(MEMOW&&!/^(memo_|set_korean)/.test(fn))return;const p=PY();if(p&&p[fn])try{return p[fn](...a)}catch(e){}}
@@ -816,11 +823,13 @@ async function api(method,path,body,extra,retried){
 
 /* 데이터: 이 기기에 먼저 저장 → 서버로 올림. 서버는 20초마다·창으로 돌아올 때 확인 */
 let M={},PEND={};
-function loadLocal(){try{M=JSON.parse(localStorage.getItem('mc_cache'+LK)||'{}')||{};PEND=JSON.parse(localStorage.getItem('mc_pend'+LK)||'{}')||{}}catch(e){M={};PEND={}}}
+function loadLocal(){try{M=JSON.parse(localStorage.getItem('mc_cache')||'{}')||{};PEND=JSON.parse(localStorage.getItem('mc_pend'+LK)||'{}')||{};
+  if(MEMOW)M=Object.assign(Object.fromEntries(Object.entries(M).filter(([k])=>k.startsWith('_memo:'))),PEND)}catch(e){M={};PEND={}}}
 loadLocal();
 let LAST='',pushT=null,pulling=false,pushing=false,lastOk=null,lastErr='';
-function keepLocal(){try{localStorage.setItem('mc_cache'+LK,JSON.stringify(M));localStorage.setItem('mc_pend'+LK,JSON.stringify(PEND))}catch(e){}}
-function memoWipe(){try{localStorage.removeItem('mc_cache_memo');localStorage.removeItem('mc_pend_memo')}catch(e){}}
+function keepLocal(){try{if(MEMOW){Object.keys(PEND).length?localStorage.setItem('mc_pend'+LK,JSON.stringify(PEND)):localStorage.removeItem('mc_pend'+LK);return}   /* 메모 창은 못 보낸 것만 적어 둠 */
+  localStorage.setItem('mc_cache',JSON.stringify(M));localStorage.setItem('mc_pend',JSON.stringify(PEND))}catch(e){}}
+function memoWipe(){try{Object.keys(localStorage).filter(k=>/^mc_(cache|pend)_memo/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function st(s,msg){
   $('st').querySelector('i').style.background={ok:'#3ed68b',saving:'#f0b429',err:'#ff6b6b'}[s]||'#aab';
@@ -1038,7 +1047,7 @@ window.__dbl=(x,y)=>{window.__wokeAt=Date.now();try{cal.openAt(x,y)}catch(e){}};
 /* 바탕화면에서 더블클릭한 자리의 날짜와 칸 위치 (작은 편집창을 그 옆에 띄우려고) */
 window.__dateAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.mc-d');if(!c)return null;const r=c.getBoundingClientRect();return {d:c.dataset.d,l:r.left,t:r.top,w:r.width,h:r.height,vw:innerWidth}};
 /* 메모 창을 닫을 때 아직 못 보낸 메모가 있으면 달력 창이 이어받아 보냄 */
-window.__memoAdopt=()=>{let p={};try{p=JSON.parse(localStorage.getItem('mc_pend_memo')||'{}')||{};localStorage.removeItem('mc_pend_memo')}catch(e){}Object.keys(p).forEach(k=>store.set(k,p[k]));return true};
+window.__memoAdopt=w=>{const K='mc_pend_memo'+(w===undefined?'':w);let p={};try{p=JSON.parse(localStorage.getItem(K)||'{}')||{};localStorage.removeItem(K)}catch(e){}Object.keys(p).forEach(k=>store.set(k,p[k]));return true};
 window.__reloadLocal=()=>{loadLocal();if(!cal.editing())cal.render();return true};
 /* 잠자는 동안 한 번 클릭으로 깨울 수 있는 곳: 설정·새로고침·달 넘기기·오늘·이벤트 버튼 */
 /* 바탕화면 그림용: 지금 달력 모습을 그림(RGBA)으로 만들어 돌려줌 */
@@ -1125,7 +1134,7 @@ setInterval(()=>{if(!EDITOR){LAST='';pull(true)}},10*60*1000);
 if(MEMOW){
   /* 로그인은 달력 창이 하고, 메모 창은 그 로그인을 같이 씀. 로그아웃·다른 계정이면 메모를 비움 */
   const note=()=>{document.title='바탕화면 달력 메모'+(SES?'':' — 달력에서 로그인해 주세요')};
-  Promise.resolve(PY()?1:new Promise(r=>window.addEventListener('pywebviewready',r))).then(()=>PY().memo_cfg&&PY().memo_cfg()).then(g=>{cal.memoTop=!!(g&&g.top);cal.openMemo();pull(true);
+  Promise.resolve(PY()?1:new Promise(r=>window.addEventListener('pywebviewready',r))).then(()=>PY().memo_cfg&&PY().memo_cfg()).then(g=>{cal.memoTop=!!(g&&g.top);if(g&&/^\w+$/.test(g.id||''))cal.memoStart(g.id,g.c);else cal.openMemo();pull(true);
     /* 테두리 없는 창: 가장자리를 끌어 크기 바꾸기 */
     if(PY().memo_drag)[['n','top:0;left:0;right:0;height:4px'],['s','bottom:0;left:0;right:0;height:5px'],['w','left:0;top:0;bottom:0;width:4px'],['e','right:0;top:0;bottom:0;width:4px'],['nw','left:0;top:0;width:9px;height:9px'],['ne','right:0;top:0;width:9px;height:9px'],['sw','left:0;bottom:0;width:12px;height:12px'],['se','right:0;bottom:0;width:14px;height:14px']].forEach(([k,c])=>{const g=document.createElement('div');g.className='gr';g.style.cssText=c+';cursor:'+k+'-resize';g.onmousedown=e=>{if(e.button)return;e.preventDefault();py('memo_drag',k)};document.body.appendChild(g)})});
   window.addEventListener('storage',e=>{if(e.key!=='mc_session')return;const was=SES&&SES.uid;let s=null;try{s=JSON.parse(e.newValue||'null')}catch(x){}
