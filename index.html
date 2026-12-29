@@ -19,8 +19,8 @@ html.memow body{background:#fff!important}
 html.memow #bar,html.memow .ov,html.memow .mc>:not(.mc-memo){display:none!important}
 html.memow #wrap,html.memow #host{padding:0!important;margin:0!important}
 html.memow .mc-memo{position:fixed;inset:0;transform:none;width:auto;max-width:none;height:auto;max-height:none!important;border:0;border-radius:0;box-shadow:none}
-html.memow .mc-memo [data-x=close]{display:none}
-html.memow .mc-memo .top.on{background:#1f2f56;color:#fff;border-color:#1f2f56}
+html.memow .mc-memo .mh{cursor:default}
+html.memow .gr{position:fixed;z-index:99}
 html.editor body{background:#fff!important;color:#111}
 html.editor #wrap,html.editor .ov{display:none!important}
 html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:10px 12px 8px;background:#fff;border:1px solid #c9d2e3;font-family:"Malgun Gothic",sans-serif}
@@ -315,22 +315,40 @@ const CSS=`
 .mc-sw.mcdk{background-color:var(--wk)}
 .mc-edev div{font-size:12px;padding:4px 6px;border-radius:6px;background:#f3f5fa;margin-top:4px;cursor:pointer}
 .mc-pan{left:50%;top:6px;transform:translateX(-50%);width:370px;max-width:calc(100% - 8px);max-height:calc(100% - 12px);overflow:auto;z-index:55}
-.mc-pan h4 .x{margin-left:auto}.mc-pan h4 .x~.x{margin-left:0}
+.mc-pan h4 .x{margin-left:auto}
 .mc-li{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid #eef0f5;font-size:13px}
 .mc-li .d{font-size:11px;color:#8a8f9c}.mc-li .g{flex:1;min-width:0}
 .mc-f input[type=text],.mc-f input[type=date],.mc-f input[type=time],.mc-f select{border:1px solid #dfe3ec;border-radius:6px;padding:5px 6px;font:inherit;font-size:13px;color:#1d2433;background:#fff}
 .mc-f input[type=text]{flex:1;min-width:0}
 .mc-al{left:50%;top:25%;transform:translateX(-50%);width:320px;max-width:calc(100% - 8px);z-index:70;border:2px solid #d9342b}
 .mc-al .it{font-size:15px;font-weight:700;margin:8px 0}.mc-al .it small{display:block;font-weight:400;font-size:12px;color:#6b7385}
-.mc-memo{display:flex;flex-direction:column;height:min(560px,calc(100% - 12px));width:420px;overflow:hidden}
-.mc-memo .ml{flex:1;overflow:auto;min-height:0}
-.mc-memo .mi{display:block;width:100%;text-align:left;font:inherit;color:#1d2433;border:1px solid #e3e6ee;border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.mc-memo{display:flex;flex-direction:column;height:min(560px,calc(100% - 12px));width:400px;overflow:hidden;padding:0;border-radius:6px;background:var(--mbg,#fff6cf)}
+.mc-memo button{font:inherit;color:#333;background:none;border:0;cursor:pointer;padding:0;border-radius:4px}
+.mc-memo .mh,.mc-memo .mf{display:flex;align-items:center;flex:none;user-select:none}
+.mc-memo .mh{height:38px;background:rgba(0,0,0,.05)}
+.mc-memo .mh button{width:44px;height:38px;font-size:20px;line-height:1;border-radius:0}
+.mc-memo .mf{height:40px;border-top:1px solid rgba(0,0,0,.09);padding:0 4px;gap:2px}
+.mc-memo .mf button{width:40px;height:34px;font-size:16px}
+.mc-memo .mh button:hover,.mc-memo .mf button:hover,.mc-memo .mf button.on{background:rgba(0,0,0,.1)}
+.mc-memo .me{flex:1;min-height:0;overflow:auto;outline:none;padding:12px 14px;font-size:15px;line-height:1.6;color:#222;user-select:text;-webkit-user-select:text;word-break:break-word;cursor:text}
+.mc-memo .me>div{position:relative;padding-left:25px;min-height:1.6em}
+.mc-memo .me>div::before{content:'';position:absolute;left:1px;top:calc(.8em - 7.5px);width:13px;height:13px;border:1.5px solid rgba(0,0,0,.5);border-radius:3px;background:rgba(255,255,255,.6);cursor:pointer;font-size:12px;line-height:13px;text-align:center;font-style:normal;font-weight:700}
+.mc-memo .me>div.d::before{content:'✓';background:#444;color:#fff;border-color:#444}
+.mc-memo .me>div.d{color:rgba(0,0,0,.42)}
+.mc-memo .me>div.n{padding-left:1px}.mc-memo .me>div.n::before{display:none}
+.mc-memo .me.emp>div:first-child::after{content:'메모를 적으세요';position:absolute;left:25px;top:0;color:rgba(0,0,0,.35);pointer-events:none}
+.mc-memo .me.emp>div.n:first-child::after{left:1px}
+.mc-memo .ml{flex:1;overflow:auto;min-height:0;padding:10px}
+.mc-memo .ml .mi{display:block;width:100%;text-align:left;color:#1d2433;border:1px solid rgba(0,0,0,.1);border-radius:6px;padding:9px 11px;margin-bottom:6px}
 .mc-memo .mi b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-memo .mi span{display:block;font-size:12px;color:#6b7385;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-.mc-memo input,.mc-memo textarea{width:100%;border:1px solid #dfe3ec;border-radius:7px;padding:8px;font:inherit;font-size:14px;color:#111;outline:none;user-select:text}
-.mc-memo input{font-weight:700;margin-bottom:6px}.mc-memo textarea{flex:1;min-height:60px;resize:none;line-height:1.55}
-.mc-memo input:focus,.mc-memo textarea:focus{border-color:#1e88e5}
-@media (max-width:700px){.mc-memo input,.mc-memo textarea{font-size:16px}}
+.mc-memo .mi span{display:block;font-size:12px;color:#5d6475;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.mc-memo .mm{position:absolute;left:0;right:0;top:0;z-index:3;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none}
+.mc-memo .mm.on{display:block}
+.mc-memo .mm .cs{display:grid;grid-template-columns:repeat(7,1fr)}
+.mc-memo .mm .cs button{height:38px;border-radius:0;font-size:16px}
+.mc-memo .mm .it{display:block;width:100%;text-align:left;padding:11px 14px;font-size:14px;border-radius:0;border-top:1px solid #eef0f5}
+.mc-memo .mm .it:hover{background:#f2f4f9}.mc-memo .mm .it.dan{color:#d9342b}
+@media (max-width:700px){.mc-memo .me{font-size:16px}}
 @media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
 function p2(n){return String(n).padStart(2,'0')}
@@ -540,68 +558,101 @@ function MyCal(host,store,opt){
   function closePan(){memoFlush();memoId=null;if(pan){pan.remove();pan=null;if(opt.onClose)opt.onClose()}}
   function nextOcc(e){const t=key(new Date());for(let i=0;i<400;i++){if(occurs(e,addDays(t,i)))return i}return 9999}
   /* 2026-12-29 메모장: 메모 한 장 = 서버 한 줄('_memo:번호'). 장마다 따로 저장해서 다른 기기에서 다른 메모를 고쳐도 서로 안 덮음.
-     지운 메모는 {del:1}로 남겨야 다른 기기에서도 지워짐 */
+     지운 메모는 {del:1}로 남겨야 다른 기기에서도 지워짐.
+     모양은 윈도우 스티커 메모처럼(원장님 사진): 한 가지 색, 위 ＋ ⋯ ✕, 아래 굵게·기울임·밑줄·취소선·체크. 제목 없음, 줄마다 늘 체크 네모.
+     L=줄 목록 [{s:글(b·i·u·s만),d:끝남,n:네모 없음}], t=글자만(목록·예전 화면용) */
   const MEMO_C=['#ffffff','#fff6cf','#ffe9a8','#ffe0c7','#ffe3e3','#ffd3e4','#eadfff','#d9e2ff','#e0efff','#d3f3f3','#e0f7e4','#e4efc2','#efe6da','#e6e8ec'];
-  const TOPB=()=>opt.memoWin&&window.pywebview?`<button class="mc-b top x${me.memoTop?' on':''}" data-x="top" title="다른 창에 가려지지 않게 늘 맨 위에">📌 맨 위</button>`:'';
-  const topTog=t=>{me.memoTop=!me.memoTop;t.classList.toggle('on',me.memoTop);py('memo_top',me.memoTop)};
-  let memoId=null,memoT=null,memoDirty=false,memoComp=false,memoC='';
+  const LASTK='mc_memo_last';
+  let memoId=null,memoT=null,memoDirty=false,memoComp=false,memoC='',memoAuto=false;
   const memoEl=s=>pan&&pan.querySelector(s);
-  const memoHead=m=>{const L=(m.t||'').split('\n').map(x=>x.trim()).filter(Boolean);return m.n?[m.n,L[0]||'']:[L[0]||'(빈 메모)',L[1]||'']};
   const memoBg=c=>MEMO_C.includes(c)?c:MEMO_C[0];
-  function memoFlush(){clearTimeout(memoT);if(!memoDirty||!memoId||!memoEl('#mmT'))return;memoDirty=false;
-    const n=memoEl('#mmN').value.trim(),t=memoEl('#mmT').value;
-    if(!n&&!t.trim()&&!store.getMemo(memoId))return;
-    store.setMemo(memoId,{n,t,c:memoC,at:Date.now()})}
-  function memoTouch(){memoDirty=true;clearTimeout(memoT);memoT=setTimeout(memoFlush,opt.memoWin?300:700)}
-  function openMemo(){if(opt.memoWin&&pan)return;closePan();pan=document.createElement('div');pan.className='mc-pop mc-pan mc-memo';root.appendChild(pan);memoList();if(!opt.memoWin)memoFit()}
+  const memoTxt=m=>[m.n||'',...(m.t||'').split('\n').map(x=>x.replace(/^[☐☑] ?/,''))].map(x=>x.trim()).filter(Boolean);
+  const TAG={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s'};
+  const inl=n=>{let r='';n.childNodes.forEach(c=>{if(c.nodeType===3)r+=esc(c.data.replace(/\u00a0/g,' '));else if(c.nodeType===1){const x=inl(c),g=TAG[c.tagName];r+=g&&x?`<${g}>${x}</${g}>`:x}});return r};   /* 허락한 모양만 남김 */
+  const clean=h=>inl(new DOMParser().parseFromString('<body>'+h+'</body>','text/html').body);
+  const memoLoad=m=>{if(Array.isArray(m.L)&&!m.n)return m.L.map(l=>({s:clean(String(l.s||'')),d:l.d?1:0,n:l.n?1:0}));
+    const a=(m.t||'').split('\n').map(x=>({s:esc(x.replace(/^[☐☑] ?/,'')),d:/^☑/.test(x)?1:0,n:0}));if(m.n)a.unshift({s:esc(m.n),d:0,n:0});return a};
+  const memoRead=()=>[...memoEl('.me').children].map(x=>({s:inl(x),d:x.classList.contains('d')?1:0,n:x.classList.contains('n')?1:0}));
+  const memoDraw=L=>{const E=memoEl('.me');E.innerHTML='';(L.length?L:[{s:''}]).forEach(l=>{const x=document.createElement('div');x.className=(l.d?'d ':'')+(l.n?'n':'');x.innerHTML=l.s||'<br>';E.appendChild(x)});memoEmp()};
+  const memoEmp=()=>{const E=memoEl('.me');E.classList.toggle('emp',E.children.length<2&&!E.textContent)};
+  const plain=x=>x.s.replace(/<[^>]*>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k]));
+  function memoFlush(){clearTimeout(memoT);if(!memoDirty||!memoId||!memoEl('.me'))return;memoDirty=false;
+    const L=memoRead(),t=L.map(x=>(x.n?'':x.d?'☑ ':'☐ ')+plain(x)).join('\n');
+    if(!L.some(x=>plain(x).trim())&&!store.getMemo(memoId))return;
+    store.setMemo(memoId,{L,t,c:memoC,at:Date.now()})}
+  function memoTouch(){memoDirty=true;memoAuto=false;clearTimeout(memoT);memoT=setTimeout(memoFlush,opt.memoWin?300:700)}
+  function openMemo(){if(opt.memoWin&&pan)return;closePan();pan=document.createElement('div');pan.className='mc-pop mc-pan mc-memo';root.appendChild(pan);memoLast();if(!opt.memoWin)memoFit()}
+  function memoLast(){let k='';try{k=localStorage.getItem(LASTK)||''}catch(e){}const L=store.memos();
+    if(k&&store.getMemo(k))memoForm(k);else if(L.length)memoForm(L[0].id);else{memoForm(null);memoAuto=true}}
   function memoFit(){const v=window.visualViewport;if(!v||!pan||!pan.classList.contains('mc-memo'))return;   /* 폰 자판이 올라오면 그만큼 줄임 */
     pan.style.maxHeight='';const h=v.offsetTop+v.height-pan.getBoundingClientRect().top-6;if(h>150&&h<pan.offsetHeight)pan.style.maxHeight=h+'px'}
   me.openMemo=openMemo;me.memoFlush=memoFlush;
   if(window.visualViewport&&!opt.memoWin)window.visualViewport.addEventListener('resize',memoFit);
+  const canX=()=>{const p=window.pywebview&&window.pywebview.api;return !opt.memoWin||!!(p&&p.memo_close)};   /* 예전 PC 프로그램은 창에 X가 따로 있음 */
+  const memoHd=dots=>`<div class="mh"><button data-x="new" title="새 메모">＋</button><span class="mc-sp"></span>${dots?'<button data-x="menu" title="색·목록·삭제">⋯</button>':''}${canX()?'<button data-x="close" title="닫기">✕</button>':''}</div>`;
+  const memoX=()=>{if(opt.memoWin){memoFlush();py('memo_close')}else closePan()};
   function memoList(){
-    memoFlush();memoId=null;const L=store.memos();
-    pan.innerHTML=`<h4>📝 메모${TOPB()}<button class="mc-b x" data-x="close">닫기</button></h4><div class="ml">${L.length?L.map(m=>{const h=memoHead(m);return `<button class="mi" data-m="${esc(m.id)}" style="background:${memoBg(m.c)}"><b>${esc(h[0])}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button>`}).join(''):'<div style="color:#8a8f9c;font-size:13px;padding:14px 4px">아직 메모가 없어요. PC에서 적으면 폰·탭에서도 보여요.</div>'}</div>
-      <div class="mc-row"><button class="mc-b pri" data-x="new" style="width:100%">＋ 새 메모</button></div>`;
+    memoFlush();memoId=null;memoAuto=false;pan.style.setProperty('--mbg','#ffffff');
+    pan.innerHTML=memoHd(false)+`<div class="ml">${store.memos().map(m=>{const h=memoTxt(m);return `<button class="mi" data-m="${esc(m.id)}" style="background:${memoBg(m.c)}"><b>${esc(h[0]||'(빈 메모)')}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button>`}).join('')||'<div style="color:#8a8f9c;font-size:13px;padding:10px 4px">메모가 없어요. ＋를 눌러 적어 보세요.</div>'}</div>`;
     pan.onclick=e=>{const t=e.target.closest('button');if(!t)return;
-      if(t.dataset.x==='top')topTog(t);else if(t.dataset.x==='close')closePan();else if(t.dataset.x==='new')memoForm(null);else if(t.dataset.m)memoForm(t.dataset.m)};
+      if(t.dataset.x==='close')memoX();else if(t.dataset.x==='new')memoForm(null);else if(t.dataset.m)memoForm(t.dataset.m)};
   }
   function memoForm(id){
-    const m=(id&&store.getMemo(id))||{n:'',t:'',c:''};memoId=id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));memoDirty=false;memoComp=false;memoC=m.c||'';
-    pan.innerHTML=`<h4>📝 메모${TOPB()}<button class="mc-b x" data-x="list">목록</button><button class="mc-b" data-x="close">닫기</button></h4>
-      <input type="text" id="mmN" placeholder="제목 (안 적어도 돼요)" autocomplete="off"><textarea id="mmT" lang="ko" spellcheck="false" placeholder="메모를 적으세요. 저절로 저장돼요."></textarea>
-      <div class="mc-row"><button class="mc-b" data-x="chk" title="지금 줄에 체크 네모 넣기·빼기">☐ 체크</button><span class="mc-sp"></span><button class="mc-b dan" data-x="del">삭제</button></div><div class="mc-row mcs" title="바탕색">${MEMO_C.map(c=>`<button class="mc-sw" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
-    const N=memoEl('#mmN'),T=memoEl('#mmT');N.value=m.n||'';T.value=m.t||'';
-    const paint=()=>{T.style.background=N.style.background=memoBg(memoC);pan.querySelectorAll('.mc-sw').forEach(b=>b.classList.toggle('on',b.dataset.c===memoBg(memoC)))};paint();
-    const put=(a,b,x)=>{T.focus();T.setSelectionRange(a,b);let ok=false;try{ok=x?document.execCommand('insertText',false,x):document.execCommand('delete')}catch(e){}if(!ok)T.setRangeText(x,a,b,'end');memoTouch()};
-    const line=()=>{const v=T.value,p=T.selectionStart,a=v.lastIndexOf('\n',p-1)+1;let b=v.indexOf('\n',p);if(b<0)b=v.length;return {a,b,p,s:v.slice(a,b)}};
-    N.oninput=T.oninput=memoTouch;
-    [N,T].forEach(x=>{x.addEventListener('compositionstart',()=>{memoComp=true});x.addEventListener('compositionend',()=>{memoComp=false})});
-    N.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();T.focus()}};
-    T.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing||e.shiftKey||T.selectionStart!==T.selectionEnd)return;const L=line();
-      if(!/^[☐☑] /.test(L.s)||L.p<L.a+2)return;e.preventDefault();
-      if(L.s.length===2)put(L.a,L.b,'');else put(L.p,L.p,'\n☐ ')};
-    T.onclick=()=>{if(T.selectionStart!==T.selectionEnd)return;const L=line();if(L.p-L.a>1||!/^[☐☑]/.test(L.s))return;   /* 네모를 누르면 끝남 표시 */
-      put(L.a,L.a+1,L.s[0]==='☐'?'☑':'☐')};
+    memoFlush();const m=(id&&store.getMemo(id))||{t:'',c:'#fff6cf'};memoId=id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));memoDirty=false;memoComp=false;memoAuto=false;memoC=m.c||'';
+    try{localStorage.setItem(LASTK,memoId)}catch(e){}
+    pan.innerHTML=memoHd(true)+`<div class="me" contenteditable="true" lang="ko" spellcheck="false"></div>
+      <div class="mf"><button data-f="bold" title="굵게"><b>B</b></button><button data-f="italic" title="기울임"><i>I</i></button><button data-f="underline" title="밑줄"><u>U</u></button><button data-f="strikeThrough" title="취소선"><s>ab</s></button><button data-x="chk" title="이 줄 체크 네모 빼기·넣기">☑</button></div>
+      <div class="mm"><div class="cs">${MEMO_C.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('')}</div><button class="it" data-x="list">📋 메모 목록</button>${opt.memoWin&&window.pywebview?'<button class="it" data-x="top"></button>':''}<button class="it dan" data-x="del">🗑 메모 삭제</button></div>`;
+    const E=memoEl('.me'),MM=memoEl('.mm');memoDraw(memoLoad(m));
+    const paint=me.memoPaint=()=>{pan.style.setProperty('--mbg',memoBg(memoC));pan.querySelectorAll('[data-c]').forEach(b=>{b.textContent=b.dataset.c===memoBg(memoC)?'✓':''});const t=memoEl('[data-x=top]');if(t)t.textContent=me.memoTop?'📌 늘 맨 위에 두기 — 켜짐':'📌 늘 맨 위에 두기 — 꺼짐'};paint();
+    const lineOf=n=>{while(n&&n.parentNode!==E)n=n.parentNode;return n&&n.nodeType===1?n:null};
+    const curs=()=>{const s=getSelection();if(!s.rangeCount||!E.contains(s.anchorNode))return [];const r=s.getRangeAt(0),a=[...E.children].filter(x=>r.intersectsNode(x));return a};
+    /* 줄은 늘 <div> 하나씩 (다 지우거나 붙여넣어 틀이 깨졌을 때 바로잡음) */
+    const fix=()=>{const bad=[...E.childNodes].some(x=>x.nodeName!=='DIV');if(!bad&&E.children.length)return;
+      const s=getSelection(),a=s.anchorNode,o=s.anchorOffset;let w=null;
+      [...E.childNodes].forEach(x=>{if(x.nodeName==='DIV'){w=null;return}if(!w){w=document.createElement('div');E.insertBefore(w,x)}w.appendChild(x);if(x.nodeName==='BR')w=null});
+      if(!E.children.length)E.innerHTML='<div><br></div>';
+      if(a&&a!==E&&E.contains(a))s.collapse(a,Math.min(o,a.nodeType===3?a.length:a.childNodes.length));else if(document.activeElement===E)s.collapse(E.lastChild,E.lastChild.textContent?E.lastChild.childNodes.length:0)};
+    E.addEventListener('compositionstart',()=>{memoComp=true});E.addEventListener('compositionend',()=>{memoComp=false;fix();memoEmp();memoTouch()});
+    E.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();document.execCommand('insertParagraph')}});
+    E.addEventListener('input',e=>{if(!memoComp)fix();
+      if(e.inputType==='insertParagraph'){const s=getSelection(),c=lineOf(s.anchorNode),p=c&&c.previousElementSibling;   /* 새 줄은 안 끝난 줄로 */
+        if(p&&c.classList.contains('d'))(p.textContent||!c.textContent?c:p).classList.remove('d')}
+      memoEmp();memoTouch()});
+    E.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData.getData('text/plain')||'').replace(/\r\n?/g,'\n');if(t)document.execCommand('insertText',false,t)});
+    E.addEventListener('drop',e=>e.preventDefault());
+    E.addEventListener('mousedown',e=>{const l=lineOf(e.target);if(!l||l.classList.contains('n'))return;const r=l.getBoundingClientRect();
+      if(e.clientX-r.left<23&&e.clientY-r.top<30){e.preventDefault();l.classList.toggle('d');memoTouch()}});
+    const act=()=>{pan&&pan.querySelectorAll('[data-f]').forEach(b=>{let v=false;try{v=document.activeElement===E&&document.queryCommandState(b.dataset.f)}catch(e){}b.classList.toggle('on',v)})};
+    E.onkeyup=E.onmouseup=act;
+    memoEl('.mf').onmousedown=e=>e.preventDefault();   /* 고른 글자가 풀리지 않게 */
+    pan.querySelector('.mh').onmousedown=e=>{if(opt.memoWin&&e.button===0&&!e.target.closest('button')){e.preventDefault();py('memo_drag','move')}};
     let sure=null;
-    pan.onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=t.dataset.x;
-      if(t.dataset.c){memoC=t.dataset.c===MEMO_C[0]?'':t.dataset.c;paint();memoTouch()}
-      else if(x==='top')topTog(t);else if(x==='close')closePan();else if(x==='list')memoList();
-      else if(x==='chk'){const L=line();if(/^[☐☑] ?/.test(L.s)){const n=L.s.match(/^[☐☑] ?/)[0].length;put(L.a,L.a+n,'');const q=Math.max(L.a,L.p-n);T.setSelectionRange(q,q)}
-        else{put(L.a,L.a,'☐ ');T.setSelectionRange(L.p+2,L.p+2)}}
-      else if(x==='del'){if(!sure){t.textContent='한 번 더 누르면 삭제';sure=setTimeout(()=>{sure=null;t.textContent='삭제'},3000);return}
+    pan.onclick=e=>{const t=e.target.closest('button');if(!t){if(!e.target.closest('.mm'))MM.classList.remove('on');return}const x=t.dataset.x;
+      if(x!=='menu'&&x!=='del'&&x!=='top')MM.classList.remove('on');
+      if(t.dataset.f){if(document.activeElement!==E)E.focus();document.execCommand('styleWithCSS',false,false);document.execCommand(t.dataset.f);act();memoTouch()}
+      else if(t.dataset.c){memoC=t.dataset.c===MEMO_C[0]?'':t.dataset.c;paint();memoTouch()}
+      else if(x==='menu')MM.classList.add('on');
+      else if(x==='close')memoX();else if(x==='list')memoList();else if(x==='new')memoForm(null);
+      else if(x==='top'){me.memoTop=!me.memoTop;py('memo_top',me.memoTop);paint()}
+      else if(x==='chk'){const a=curs(),on=a.some(l=>!l.classList.contains('n'));a.forEach(l=>{l.classList.toggle('n',on);if(on)l.classList.remove('d')});if(a.length){memoEmp();memoTouch()}}
+      else if(x==='del'){if(!sure){t.textContent='한 번 더 누르면 삭제돼요';sure=setTimeout(()=>{sure=null;t.textContent='🗑 메모 삭제'},3000);return}
         clearTimeout(sure);clearTimeout(memoT);memoDirty=false;if(store.getMemo(memoId))store.setMemo(memoId,{del:1,at:Date.now()});memoList()}};
-    if(!id)setTimeout(()=>T.isConnected&&T.focus(),0);
-    if(opt.onOpen)opt.onOpen();
+    if(!id)setTimeout(()=>{if(E.isConnected){E.focus();getSelection().collapse(E.firstChild,0)}},0);
+    if(opt.onOpen&&!opt.memoWin)opt.onOpen();
   }
   /* 다른 기기에서 고친 메모가 오면 열려 있는 화면도 바꿈. 지금 적는 중이면 건드리지 않음 */
   me.memoReset=()=>{clearTimeout(memoT);memoDirty=false;memoId=null;if(pan)memoList()};
   me.memoSync=()=>{if(!pan||!pan.classList.contains('mc-memo')||memoDirty||memoComp)return;
     if(!memoId){const l=memoEl('.ml'),y=l?l.scrollTop:0;memoList();if(memoEl('.ml'))memoEl('.ml').scrollTop=y;return}
-    const m=store.getMemo(memoId),N=memoEl('#mmN'),T=memoEl('#mmT');
-    if(!m){if(store.memoGone(memoId))memoList();return}
-    if(N.value.trim()!==(m.n||''))N.value=m.n||'';
-    if(T.value!==(m.t||'')){const a=T.selectionStart,y=T.scrollTop;T.value=m.t||'';T.setSelectionRange(a,a);T.scrollTop=y}
-    if(memoC!==(m.c||'')){memoC=m.c||'';T.style.background=N.style.background=memoBg(memoC);pan.querySelectorAll('.mc-sw').forEach(b=>b.classList.toggle('on',b.dataset.c===memoBg(memoC)))}};
+    const m=store.getMemo(memoId);
+    if(!m){if(store.memoGone(memoId))memoList();else if(memoAuto&&store.memos().length)memoLast();return}
+    const N=memoLoad(m);
+    if(JSON.stringify(N)!==JSON.stringify(memoRead())){const E=memoEl('.me'),y=E.scrollTop,s=getSelection();let li=-1,o=0;
+      if(document.activeElement===E&&s.rangeCount&&E.contains(s.anchorNode)){li=[...E.children].findIndex(x=>x.contains(s.anchorNode));if(li>=0){const r=document.createRange();r.setStart(E.children[li],0);r.setEnd(s.anchorNode,s.anchorOffset);o=r.toString().length}}
+      memoDraw(N);E.scrollTop=y;
+      if(li>=0){const l=E.children[Math.min(li,E.children.length-1)],w=document.createTreeWalker(l,4);let n,done=false;while((n=w.nextNode())){if(o<=n.length){s.collapse(n,o);done=true;break}o-=n.length}if(!done){s.selectAllChildren(l);s.collapseToEnd()}}}
+    if(memoC!==(m.c||'')){memoC=m.c||'';me.memoPaint()}};
   window.addEventListener('pagehide',memoFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')memoFlush()});
 
   function openPan(editId,preset){
@@ -1074,7 +1125,9 @@ setInterval(()=>{if(!EDITOR){LAST='';pull(true)}},10*60*1000);
 if(MEMOW){
   /* 로그인은 달력 창이 하고, 메모 창은 그 로그인을 같이 씀. 로그아웃·다른 계정이면 메모를 비움 */
   const note=()=>{document.title='바탕화면 달력 메모'+(SES?'':' — 달력에서 로그인해 주세요')};
-  Promise.resolve(PY()?1:new Promise(r=>window.addEventListener('pywebviewready',r))).then(()=>PY().memo_cfg&&PY().memo_cfg()).then(g=>{cal.memoTop=!!(g&&g.top);cal.openMemo();pull(true)});
+  Promise.resolve(PY()?1:new Promise(r=>window.addEventListener('pywebviewready',r))).then(()=>PY().memo_cfg&&PY().memo_cfg()).then(g=>{cal.memoTop=!!(g&&g.top);cal.openMemo();pull(true);
+    /* 테두리 없는 창: 가장자리를 끌어 크기 바꾸기 */
+    if(PY().memo_drag)[['n','top:0;left:0;right:0;height:4px'],['s','bottom:0;left:0;right:0;height:5px'],['w','left:0;top:0;bottom:0;width:4px'],['e','right:0;top:0;bottom:0;width:4px'],['nw','left:0;top:0;width:9px;height:9px'],['ne','right:0;top:0;width:9px;height:9px'],['sw','left:0;bottom:0;width:12px;height:12px'],['se','right:0;bottom:0;width:14px;height:14px']].forEach(([k,c])=>{const g=document.createElement('div');g.className='gr';g.style.cssText=c+';cursor:'+k+'-resize';g.onmousedown=e=>{if(e.button)return;e.preventDefault();py('memo_drag',k)};document.body.appendChild(g)})});
   window.addEventListener('storage',e=>{if(e.key!=='mc_session')return;const was=SES&&SES.uid;let s=null;try{s=JSON.parse(e.newValue||'null')}catch(x){}
     SES=s;if(!s||s.uid!==was){RT.stop();M={};PEND={};keepLocal();LAST='';cal.memoReset();if(s)pull(true)}note()});
   document.addEventListener('mouseleave',()=>cal.memoFlush());window.addEventListener('blur',()=>cal.memoFlush());
