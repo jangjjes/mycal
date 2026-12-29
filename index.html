@@ -14,6 +14,13 @@ body.wall{background-repeat:no-repeat;background-attachment:scroll}
 body.desk{user-select:none}
 #wrap{height:100%;display:flex;flex-direction:column}
 #ed2{display:none}
+/* PC에서 따로 여는 메모 창 (?mode=memo) */
+html.memow body{background:#fff!important}
+html.memow #bar,html.memow .ov,html.memow .mc>:not(.mc-memo){display:none!important}
+html.memow #wrap,html.memow #host{padding:0!important;margin:0!important}
+html.memow .mc-memo{position:fixed;inset:0;transform:none;width:auto;max-width:none;height:auto;max-height:none!important;border:0;border-radius:0;box-shadow:none}
+html.memow .mc-memo [data-x=close]{display:none}
+html.memow .mc-memo .top.on{background:#1f2f56;color:#fff;border-color:#1f2f56}
 html.editor body{background:#fff!important;color:#111}
 html.editor #wrap,html.editor .ov{display:none!important}
 html.editor #ed2{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:10px 12px 8px;background:#fff;border:1px solid #c9d2e3;font-family:"Malgun Gothic",sans-serif}
@@ -158,7 +165,7 @@ html.andApp #bar button{font-size:22px;min-width:44px;height:40px}
 .box .sFb .fbIt .r{margin-top:6px;background:#eef6ff;border-radius:7px;padding:6px 8px;white-space:pre-wrap;word-break:break-all;color:#1d2433}
 .box .sFb .fbIt .r em{display:block;font-style:normal;font-weight:700;font-size:11px;color:#1d4ed8;margin-bottom:2px}
 </style></head>
-<body><script>if(/[?&]mode=editor/.test(location.search))document.documentElement.classList.add('editor')</script>
+<body><script>if(/[?&]mode=editor/.test(location.search))document.documentElement.classList.add('editor');if(/[?&]mode=memo/.test(location.search))document.documentElement.classList.add('memow')</script>
 <div id="ed2"><div class="h"><i></i><b id="e2d"></b><small id="e2s"></small><button id="e2ok" title="저장하고 닫기">✓</button></div>
   <textarea id="e2t" lang="ko" spellcheck="false" placeholder="일정·메모를 적으세요"></textarea>
   <div class="rw"><em>글자색</em><span id="e2c"></span></div>
@@ -308,13 +315,22 @@ const CSS=`
 .mc-sw.mcdk{background-color:var(--wk)}
 .mc-edev div{font-size:12px;padding:4px 6px;border-radius:6px;background:#f3f5fa;margin-top:4px;cursor:pointer}
 .mc-pan{left:50%;top:6px;transform:translateX(-50%);width:370px;max-width:calc(100% - 8px);max-height:calc(100% - 12px);overflow:auto;z-index:55}
-.mc-pan h4 .x{margin-left:auto}
+.mc-pan h4 .x{margin-left:auto}.mc-pan h4 .x~.x{margin-left:0}
 .mc-li{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid #eef0f5;font-size:13px}
 .mc-li .d{font-size:11px;color:#8a8f9c}.mc-li .g{flex:1;min-width:0}
 .mc-f input[type=text],.mc-f input[type=date],.mc-f input[type=time],.mc-f select{border:1px solid #dfe3ec;border-radius:6px;padding:5px 6px;font:inherit;font-size:13px;color:#1d2433;background:#fff}
 .mc-f input[type=text]{flex:1;min-width:0}
 .mc-al{left:50%;top:25%;transform:translateX(-50%);width:320px;max-width:calc(100% - 8px);z-index:70;border:2px solid #d9342b}
 .mc-al .it{font-size:15px;font-weight:700;margin:8px 0}.mc-al .it small{display:block;font-weight:400;font-size:12px;color:#6b7385}
+.mc-memo{display:flex;flex-direction:column;height:min(560px,calc(100% - 12px));width:420px;overflow:hidden}
+.mc-memo .ml{flex:1;overflow:auto;min-height:0}
+.mc-memo .mi{display:block;width:100%;text-align:left;font:inherit;color:#1d2433;border:1px solid #e3e6ee;border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.mc-memo .mi b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-memo .mi span{display:block;font-size:12px;color:#6b7385;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.mc-memo input,.mc-memo textarea{width:100%;border:1px solid #dfe3ec;border-radius:7px;padding:8px;font:inherit;font-size:14px;color:#111;outline:none;user-select:text}
+.mc-memo input{font-weight:700;margin-bottom:6px}.mc-memo textarea{flex:1;min-height:60px;resize:none;line-height:1.55}
+.mc-memo input:focus,.mc-memo textarea:focus{border-color:#1e88e5}
+@media (max-width:700px){.mc-memo input,.mc-memo textarea{font-size:16px}}
 @media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
 function p2(n){return String(n).padStart(2,'0')}
@@ -391,7 +407,7 @@ function MyCal(host,store,opt){
   root.innerHTML=`<div class="mc-head">
       <div class="l"><span class="tdy" data-a="today" title="오늘로"></span></div>
       <div class="c"><button class="mc-b" data-a="prev">‹</button><b class="mc-title"></b><button class="mc-b" data-a="next">›</button></div>
-      <div class="r"><button class="mc-b" data-a="ev" title="생일·기념일·알림">🎂 이벤트</button></div></div>
+      <div class="r"><button class="mc-b" data-a="ev" title="생일·기념일·알림">🎂 이벤트</button><button class="mc-b" data-a="memo" title="메모장">📝 메모</button></div></div>
     <div class="mc-up"></div>
     <div class="mc-wd">${WD.map((w,i)=>`<div class="${i===0?'su':''}">${w}요일</div>`).join('')}</div>
     <div class="mc-grid"></div>`;
@@ -447,7 +463,7 @@ function MyCal(host,store,opt){
     render();
   }
   root.querySelector('.mc-head').addEventListener('click',e=>{
-    const a=e.target.closest('[data-a]');if(!a)return;const x=a.dataset.a;
+    const a=e.target.closest('[data-a]');if(!a)return;const x=a.dataset.a;if(x==='memo'){if(!(opt.openMemo&&opt.openMemo()))openMemo();return}
     close();
     if(x==='prev')move(-1);else if(x==='next')move(1);
     else if(x==='today'){base=new Date();base.setHours(0,0,0,0);render()}
@@ -521,8 +537,73 @@ function MyCal(host,store,opt){
   }
 
   /* 생일·기념일·알림 */
-  function closePan(){if(pan){pan.remove();pan=null;if(opt.onClose)opt.onClose()}}
+  function closePan(){memoFlush();memoId=null;if(pan){pan.remove();pan=null;if(opt.onClose)opt.onClose()}}
   function nextOcc(e){const t=key(new Date());for(let i=0;i<400;i++){if(occurs(e,addDays(t,i)))return i}return 9999}
+  /* 2026-12-29 메모장: 메모 한 장 = 서버 한 줄('_memo:번호'). 장마다 따로 저장해서 다른 기기에서 다른 메모를 고쳐도 서로 안 덮음.
+     지운 메모는 {del:1}로 남겨야 다른 기기에서도 지워짐 */
+  const MEMO_C=['#ffffff','#fff6cf','#ffe9a8','#ffe0c7','#ffe3e3','#ffd3e4','#eadfff','#d9e2ff','#e0efff','#d3f3f3','#e0f7e4','#e4efc2','#efe6da','#e6e8ec'];
+  const TOPB=()=>opt.memoWin&&window.pywebview?`<button class="mc-b top x${me.memoTop?' on':''}" data-x="top" title="다른 창에 가려지지 않게 늘 맨 위에">📌 맨 위</button>`:'';
+  const topTog=t=>{me.memoTop=!me.memoTop;t.classList.toggle('on',me.memoTop);py('memo_top',me.memoTop)};
+  let memoId=null,memoT=null,memoDirty=false,memoComp=false,memoC='';
+  const memoEl=s=>pan&&pan.querySelector(s);
+  const memoHead=m=>{const L=(m.t||'').split('\n').map(x=>x.trim()).filter(Boolean);return m.n?[m.n,L[0]||'']:[L[0]||'(빈 메모)',L[1]||'']};
+  const memoBg=c=>MEMO_C.includes(c)?c:MEMO_C[0];
+  function memoFlush(){clearTimeout(memoT);if(!memoDirty||!memoId||!memoEl('#mmT'))return;memoDirty=false;
+    const n=memoEl('#mmN').value.trim(),t=memoEl('#mmT').value;
+    if(!n&&!t.trim()&&!store.getMemo(memoId))return;
+    store.setMemo(memoId,{n,t,c:memoC,at:Date.now()})}
+  function memoTouch(){memoDirty=true;clearTimeout(memoT);memoT=setTimeout(memoFlush,opt.memoWin?300:700)}
+  function openMemo(){if(opt.memoWin&&pan)return;closePan();pan=document.createElement('div');pan.className='mc-pop mc-pan mc-memo';root.appendChild(pan);memoList();if(!opt.memoWin)memoFit()}
+  function memoFit(){const v=window.visualViewport;if(!v||!pan||!pan.classList.contains('mc-memo'))return;   /* 폰 자판이 올라오면 그만큼 줄임 */
+    pan.style.maxHeight='';const h=v.offsetTop+v.height-pan.getBoundingClientRect().top-6;if(h>150&&h<pan.offsetHeight)pan.style.maxHeight=h+'px'}
+  me.openMemo=openMemo;me.memoFlush=memoFlush;
+  if(window.visualViewport&&!opt.memoWin)window.visualViewport.addEventListener('resize',memoFit);
+  function memoList(){
+    memoFlush();memoId=null;const L=store.memos();
+    pan.innerHTML=`<h4>📝 메모${TOPB()}<button class="mc-b x" data-x="close">닫기</button></h4><div class="ml">${L.length?L.map(m=>{const h=memoHead(m);return `<button class="mi" data-m="${esc(m.id)}" style="background:${memoBg(m.c)}"><b>${esc(h[0])}</b>${h[1]?`<span>${esc(h[1])}</span>`:''}</button>`}).join(''):'<div style="color:#8a8f9c;font-size:13px;padding:14px 4px">아직 메모가 없어요. PC에서 적으면 폰·탭에서도 보여요.</div>'}</div>
+      <div class="mc-row"><button class="mc-b pri" data-x="new" style="width:100%">＋ 새 메모</button></div>`;
+    pan.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+      if(t.dataset.x==='top')topTog(t);else if(t.dataset.x==='close')closePan();else if(t.dataset.x==='new')memoForm(null);else if(t.dataset.m)memoForm(t.dataset.m)};
+  }
+  function memoForm(id){
+    const m=(id&&store.getMemo(id))||{n:'',t:'',c:''};memoId=id||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));memoDirty=false;memoComp=false;memoC=m.c||'';
+    pan.innerHTML=`<h4>📝 메모${TOPB()}<button class="mc-b x" data-x="list">목록</button><button class="mc-b" data-x="close">닫기</button></h4>
+      <input type="text" id="mmN" placeholder="제목 (안 적어도 돼요)" autocomplete="off"><textarea id="mmT" lang="ko" spellcheck="false" placeholder="메모를 적으세요. 저절로 저장돼요."></textarea>
+      <div class="mc-row"><button class="mc-b" data-x="chk" title="지금 줄에 체크 네모 넣기·빼기">☐ 체크</button><span class="mc-sp"></span><button class="mc-b dan" data-x="del">삭제</button></div><div class="mc-row mcs" title="바탕색">${MEMO_C.map(c=>`<button class="mc-sw" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`;
+    const N=memoEl('#mmN'),T=memoEl('#mmT');N.value=m.n||'';T.value=m.t||'';
+    const paint=()=>{T.style.background=N.style.background=memoBg(memoC);pan.querySelectorAll('.mc-sw').forEach(b=>b.classList.toggle('on',b.dataset.c===memoBg(memoC)))};paint();
+    const put=(a,b,x)=>{T.focus();T.setSelectionRange(a,b);let ok=false;try{ok=x?document.execCommand('insertText',false,x):document.execCommand('delete')}catch(e){}if(!ok)T.setRangeText(x,a,b,'end');memoTouch()};
+    const line=()=>{const v=T.value,p=T.selectionStart,a=v.lastIndexOf('\n',p-1)+1;let b=v.indexOf('\n',p);if(b<0)b=v.length;return {a,b,p,s:v.slice(a,b)}};
+    N.oninput=T.oninput=memoTouch;
+    [N,T].forEach(x=>{x.addEventListener('compositionstart',()=>{memoComp=true});x.addEventListener('compositionend',()=>{memoComp=false})});
+    N.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();T.focus()}};
+    T.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing||e.shiftKey||T.selectionStart!==T.selectionEnd)return;const L=line();
+      if(!/^[☐☑] /.test(L.s)||L.p<L.a+2)return;e.preventDefault();
+      if(L.s.length===2)put(L.a,L.b,'');else put(L.p,L.p,'\n☐ ')};
+    T.onclick=()=>{if(T.selectionStart!==T.selectionEnd)return;const L=line();if(L.p-L.a>1||!/^[☐☑]/.test(L.s))return;   /* 네모를 누르면 끝남 표시 */
+      put(L.a,L.a+1,L.s[0]==='☐'?'☑':'☐')};
+    let sure=null;
+    pan.onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=t.dataset.x;
+      if(t.dataset.c){memoC=t.dataset.c===MEMO_C[0]?'':t.dataset.c;paint();memoTouch()}
+      else if(x==='top')topTog(t);else if(x==='close')closePan();else if(x==='list')memoList();
+      else if(x==='chk'){const L=line();if(/^[☐☑] ?/.test(L.s)){const n=L.s.match(/^[☐☑] ?/)[0].length;put(L.a,L.a+n,'');const q=Math.max(L.a,L.p-n);T.setSelectionRange(q,q)}
+        else{put(L.a,L.a,'☐ ');T.setSelectionRange(L.p+2,L.p+2)}}
+      else if(x==='del'){if(!sure){t.textContent='한 번 더 누르면 삭제';sure=setTimeout(()=>{sure=null;t.textContent='삭제'},3000);return}
+        clearTimeout(sure);clearTimeout(memoT);memoDirty=false;if(store.getMemo(memoId))store.setMemo(memoId,{del:1,at:Date.now()});memoList()}};
+    if(!id)setTimeout(()=>T.isConnected&&T.focus(),0);
+    if(opt.onOpen)opt.onOpen();
+  }
+  /* 다른 기기에서 고친 메모가 오면 열려 있는 화면도 바꿈. 지금 적는 중이면 건드리지 않음 */
+  me.memoReset=()=>{clearTimeout(memoT);memoDirty=false;memoId=null;if(pan)memoList()};
+  me.memoSync=()=>{if(!pan||!pan.classList.contains('mc-memo')||memoDirty||memoComp)return;
+    if(!memoId){const l=memoEl('.ml'),y=l?l.scrollTop:0;memoList();if(memoEl('.ml'))memoEl('.ml').scrollTop=y;return}
+    const m=store.getMemo(memoId),N=memoEl('#mmN'),T=memoEl('#mmT');
+    if(!m){if(store.memoGone(memoId))memoList();return}
+    if(N.value.trim()!==(m.n||''))N.value=m.n||'';
+    if(T.value!==(m.t||'')){const a=T.selectionStart,y=T.scrollTop;T.value=m.t||'';T.setSelectionRange(a,a);T.scrollTop=y}
+    if(memoC!==(m.c||'')){memoC=m.c||'';T.style.background=N.style.background=memoBg(memoC);pan.querySelectorAll('.mc-sw').forEach(b=>b.classList.toggle('on',b.dataset.c===memoBg(memoC)))}};
+  window.addEventListener('pagehide',memoFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')memoFlush()});
+
   function openPan(editId,preset){
     if(pan){pan.remove();pan=null}
     pan=document.createElement('div');pan.className='mc-pop mc-pan';root.appendChild(pan);
@@ -601,11 +682,11 @@ function MyCal(host,store,opt){
     try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(0.25,A.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+t+0.3);o.start(A.currentTime+t);o.stop(A.currentTime+t+0.3)})}catch(e){}
     if(opt.onAlarm)opt.onAlarm(true);
   }
-  setInterval(checkAlarms,20000);setTimeout(checkAlarms,3000);
+  if(!opt.memoWin){setInterval(checkAlarms,20000);setTimeout(checkAlarms,3000)}
 
   document.addEventListener('pointerdown',e=>{if(ed&&!ed.el.contains(e.target)){justClosed=Date.now();close()}},true);
   /* 2026-12-18 생일·기념일·알림 창도 바깥을 누르면 저장하면서 닫기 (제목이 비어 있으면 그냥 닫기) */
-  document.addEventListener('pointerdown',e=>{if(!pan||pan.contains(e.target))return;if(e.target.closest&&e.target.closest('.mc-pop'))return;
+  document.addEventListener('pointerdown',e=>{if(opt.memoWin||!pan||pan.contains(e.target))return;if(e.target.closest&&e.target.closest('.mc-pop'))return;
     const sv=pan.querySelector('[data-x=save]'),tt=pan.querySelector('#mfT');if(sv&&tt&&tt.value.trim())sv.click();justClosed=Date.now();closePan()},true);
   if(opt.closeOnBlur)window.addEventListener('blur',()=>close());
 
@@ -635,11 +716,13 @@ const SITE='https://jangjjes.github.io/mycal/';
 const T='my_calendar';
 const $=id=>document.getElementById(id);
 const EDITOR=document.documentElement.classList.contains('editor');
+const MEMOW=document.documentElement.classList.contains('memow');   /* PC에서 따로 연 메모 창: 메모만 다루고, 저장 자리도 따로 (달력 창과 서로 덮어쓰지 않게) */
+const LK=MEMOW?'_memo':'';
 const PY=()=>window.pywebview&&window.pywebview.api;
 const isDesk=()=>!!PY();
-function py(fn,...a){const p=PY();if(p&&p[fn])try{return p[fn](...a)}catch(e){}}
+function py(fn,...a){if(MEMOW&&!/^(memo_|set_korean)/.test(fn))return;const p=PY();if(p&&p[fn])try{return p[fn](...a)}catch(e){}}
 function deskOn(){if(isDesk())document.body.classList.add('desk')}
-window.addEventListener('pywebviewready',()=>{deskOn();setTimeout(()=>{if(SES)maybePin()},1500)});deskOn();
+window.addEventListener('pywebviewready',()=>{deskOn();if(MEMOW)return;setTimeout(()=>{if(SES)maybePin()},1500)});deskOn();
 
 let SES=null;try{SES=JSON.parse(localStorage.getItem('mc_session')||'null')}catch(e){}
 if(SES&&SES.srv!==SUPA.url){try{localStorage.setItem('mc_migrate','1');localStorage.removeItem('mc_session')}catch(e){}SES=null}
@@ -682,10 +765,11 @@ async function api(method,path,body,extra,retried){
 
 /* 데이터: 이 기기에 먼저 저장 → 서버로 올림. 서버는 20초마다·창으로 돌아올 때 확인 */
 let M={},PEND={};
-function loadLocal(){try{M=JSON.parse(localStorage.getItem('mc_cache')||'{}')||{};PEND=JSON.parse(localStorage.getItem('mc_pend')||'{}')||{}}catch(e){M={};PEND={}}}
+function loadLocal(){try{M=JSON.parse(localStorage.getItem('mc_cache'+LK)||'{}')||{};PEND=JSON.parse(localStorage.getItem('mc_pend'+LK)||'{}')||{}}catch(e){M={};PEND={}}}
 loadLocal();
 let LAST='',pushT=null,pulling=false,pushing=false,lastOk=null,lastErr='';
-function keepLocal(){try{localStorage.setItem('mc_cache',JSON.stringify(M));localStorage.setItem('mc_pend',JSON.stringify(PEND))}catch(e){}}
+function keepLocal(){try{localStorage.setItem('mc_cache'+LK,JSON.stringify(M));localStorage.setItem('mc_pend'+LK,JSON.stringify(PEND))}catch(e){}}
+function memoWipe(){try{localStorage.removeItem('mc_cache_memo');localStorage.removeItem('mc_pend_memo')}catch(e){}}
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function st(s,msg){
   $('st').querySelector('i').style.background={ok:'#3ed68b',saving:'#f0b429',err:'#ff6b6b'}[s]||'#aab';
@@ -695,7 +779,11 @@ const store={
   get:k=>M[k],
   set:(k,v)=>{M[k]=v;PEND[k]=v;keepLocal();clearTimeout(pushT);pushT=setTimeout(push,400);st('saving','저장 중…')},
   getEvents:()=>((M._events||{}).list)||[],
-  setEvents:l=>store.set('_events',{list:l})
+  setEvents:l=>store.set('_events',{list:l}),
+  memos:()=>Object.keys(M).filter(k=>k.startsWith('_memo:')&&M[k]&&!M[k].del).map(k=>Object.assign({},M[k],{id:k.slice(6)})).sort((a,b)=>(b.at||0)-(a.at||0)),
+  getMemo:id=>{const m=M['_memo:'+id];return m&&!m.del?m:null},
+  memoGone:id=>!!(M['_memo:'+id]||{}).del,
+  setMemo:(id,o)=>store.set('_memo:'+id,o)
 };
 let pushAgain=false;
 async function push(){
@@ -722,14 +810,14 @@ async function pull(full){
   if(pulling||!SES)return;pulling=true;
   try{
     if(Object.keys(PEND).length)await push();
-    let q=T+'?select=day,data,updated_at&order=updated_at.asc&limit=10000';
+    let q=T+'?select=day,data,updated_at&order=updated_at.asc&limit=10000'+(MEMOW?'&day=like._memo:*':'');
     if(!full&&LAST)q+='&updated_at=gt.'+encodeURIComponent(LAST);
-    const rows=await api('GET',q)||[];const was=canon(M);
+    const rows=await api('GET',q)||[];const noMemo=()=>canon(Object.fromEntries(Object.entries(M).filter(([k])=>!k.startsWith('_memo:'))));const was=noMemo();   /* 메모만 바뀐 건 달력 그림과 상관없어서 바탕화면을 다시 안 찍음 */
     if(full){const n={};Object.keys(PEND).forEach(k=>n[k]=PEND[k]);M=n}
     rows.forEach(r=>{if(!(r.day in PEND))M[r.day]=r.data;if(r.updated_at>LAST)LAST=r.updated_at});
     keepLocal();lastOk=new Date();lastErr='';
-    const changed=canon(M)!==was;   /* 2026-12-18 글자 순서만 다른 같은 내용은 '바뀜'으로 안 봄 (서버가 칸 순서를 바꿔 돌려줘서 PC가 괜히 바탕화면을 다시 찍던 것) */
-    if((rows.length||full)&&!cal.editing())cal.render();
+    const changed=noMemo()!==was;   /* 2026-12-18 글자 순서만 다른 같은 내용은 '바뀜'으로 안 봄 (서버가 칸 순서를 바꿔 돌려줘서 PC가 괜히 바탕화면을 다시 찍던 것) */
+    if((rows.length||full)&&!cal.editing())cal.render();if(cal.memoSync)cal.memoSync();
     if(changed&&!EDITOR)setTimeout(()=>py('refresh'),400);if(!Object.keys(PEND).length)st('ok');
     if(!EDITOR)RT.start();
   }catch(e){handleErr(e)}finally{pulling=false}
@@ -738,7 +826,7 @@ const migrating=()=>{try{return localStorage.getItem('mc_migrate')==='1'}catch(e
 let lgMode='in';
 function lgSet(m){lgMode=m;const up=m==='up';$('lgH').textContent=up?'바탕화면 달력 새로 가입':'바탕화면 달력 로그인';$('lgBtn').textContent=up?'가입하기':'로그인';
   $('lgNew').textContent=up?'이미 계정이 있어요 · 로그인':'처음이에요 · 새로 가입';$('lgPriv').style.display=up?'':'none';$('lgPw').autocomplete=up?'new-password':'current-password';$('lgErr').textContent=''}
-function showLogin(m){if(EDITOR)return;if(!$('login').classList.contains('on'))py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;
+function showLogin(m){if(EDITOR||MEMOW)return;if(!$('login').classList.contains('on'))py('unpin');$('login').classList.add('on');$('lgErr').textContent=m||'';if(SES&&SES.email)$('lgEmail').value=SES.email;
   if(migrating()&&!$('lgNote').textContent)$('lgNote').textContent='달력 서버가 새로 바뀌었어요. 「새로 가입」을 한 번 해 주세요. 이 기기에 있던 일정은 가입하고 들어오면 그대로 올라가요.';
   setTimeout(()=>$('lgEmail').focus(),50)}
 function authMsg(e){const m=String(e&&e.message||'');
@@ -753,7 +841,7 @@ function authMsg(e){const m=String(e&&e.message||'');
 async function afterLogin(prev){
   $('login').classList.remove('on');$('npBox').classList.remove('on');$('lgNote').textContent='';
   const mig=migrating();
-  if(!mig&&prev&&prev!==SES.uid){M={};PEND={};keepLocal()}
+  if(!mig&&prev&&prev!==SES.uid){M={};PEND={};keepLocal();memoWipe()}
   LAST='';
   if(mig){try{const r=await api('GET',T+'?select=day&limit=1');   /* 새 서버가 비어 있을 때만 이 기기 일정을 올림 (다른 기기가 먼저 올렸으면 그쪽 것을 받음) */
       if(!r||!r.length){Object.keys(M).forEach(k=>{if(M[k]!=null)PEND[k]=M[k]});keepLocal()}
@@ -794,6 +882,7 @@ function readMailLink(){
   return {type:p.get('type')||''}}
 
 const cal=EDITOR?{editing:()=>true,busy:()=>false,render(){},close(){},closeAll(){},checkAlarms(){},openAt(){},setCfg(){},cfg:{}}:MyCal($('host'),store,{cfgKey:'mc_cfg',closeOnBlur:true,
+  memoWin:MEMOW,openMemo:()=>{const p=PY();if(MEMOW||!p||!p.memo_open)return false;p.memo_open();return true},   /* PC 프로그램이면 메모를 따로 창으로 */
   onAlarm:on=>py('alarm',!!on),
   onOpen:()=>py('set_korean'),
   });
@@ -837,7 +926,7 @@ function buildSettings(box){
    bc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cal.setCfg({bul:v==='num'?'num':v==='1'});bc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}  /* 2026-12-27 없음·점·숫자 */
   q('.sReset').onclick=()=>{const D=MyCal.DEF;cal.setCfg({wk:D.wk,we:D.we,fg:D.fg,ca:D.ca});q('.sWk').value=D.wk;q('.sWe').value=D.we;q('.sFg').value=D.fg;q('.sCa').value=D.ca;q('.sCaV').textContent=Math.round(D.ca*100)+'%'};
   q('.sInfo').innerHTML=`<b>${(SES&&SES.email)||'로그인 안 됨'}</b> · 저장 ${lastOk?hhmm(lastOk):'아직 없음'}${Object.keys(PEND).length?` · <b style="color:#b45309">안 보낸 내용 ${Object.keys(PEND).length}개</b>`:''}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}`;  /* 2026-12-27 계정 칸 한 줄로 */
-  const signOut=()=>{RT.stop();Auth.store(null);M={};PEND={};keepLocal();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
+  const signOut=()=>{RT.stop();Auth.store(null);M={};PEND={};keepLocal();memoWipe();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sOut').onclick=signOut;
   q('.sDel').onclick=async()=>{   /* 구글 플레이 규칙: 앱 안에서 계정을 지울 수 있어야 함. 두 번 확인 */
     if(!SES||!confirm('계정을 지우면 모든 일정이 함께 지워지고 되살릴 수 없어요.\n계속할까요?'))return;
@@ -897,6 +986,8 @@ $('edit').addEventListener('mousedown',e=>{
 window.__dbl=(x,y)=>{window.__wokeAt=Date.now();try{cal.openAt(x,y)}catch(e){}};
 /* 바탕화면에서 더블클릭한 자리의 날짜와 칸 위치 (작은 편집창을 그 옆에 띄우려고) */
 window.__dateAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.mc-d');if(!c)return null;const r=c.getBoundingClientRect();return {d:c.dataset.d,l:r.left,t:r.top,w:r.width,h:r.height,vw:innerWidth}};
+/* 메모 창을 닫을 때 아직 못 보낸 메모가 있으면 달력 창이 이어받아 보냄 */
+window.__memoAdopt=()=>{let p={};try{p=JSON.parse(localStorage.getItem('mc_pend_memo')||'{}')||{};localStorage.removeItem('mc_pend_memo')}catch(e){}Object.keys(p).forEach(k=>store.set(k,p[k]));return true};
 window.__reloadLocal=()=>{loadLocal();if(!cal.editing())cal.render();return true};
 /* 잠자는 동안 한 번 클릭으로 깨울 수 있는 곳: 설정·새로고침·달 넘기기·오늘·이벤트 버튼 */
 /* 바탕화면 그림용: 지금 달력 모습을 그림(RGBA)으로 만들어 돌려줌 */
@@ -929,7 +1020,7 @@ async function placeWall(){
   const sc=Math.max(WP.sw/WP.iw,WP.sh/WP.ih),dw=WP.iw*sc,dh=WP.ih*sc,ox=WP.sx+(WP.sw-dw)/2,oy=WP.sy+(WP.sh-dh)/2,k=q.scale||1;
   document.body.style.backgroundSize=`${dw/k}px ${dh/k}px`;document.body.style.backgroundPosition=`${(ox-q.x)/k}px ${(oy-q.y)/k}px`;
 }
-window.addEventListener('pywebviewready',()=>{if(EDITOR)return;setTimeout(loadWall,600);setInterval(placeWall,4000)});
+window.addEventListener('pywebviewready',()=>{if(EDITOR)return;if(MEMOW)return;setTimeout(loadWall,600);setInterval(placeWall,4000)});
 window.__wall=()=>{loadWall()};
 /* 바탕화면 아이콘을 달력 위로 끌어와도 복사되지 않게 */
 ['dragenter','dragover'].forEach(t=>window.addEventListener(t,e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='none'},true));
@@ -939,7 +1030,7 @@ function maybePin(){
   if($('edit').classList.contains('on')||$('pwBox').classList.contains('on')||$('login').classList.contains('on')||cal.busy())return;
   py('pin');
 }
-window.addEventListener('blur',()=>{if(!isDesk()||EDITOR)return;if(Date.now()-(window.__wokeAt||0)<1500)return;/* 2026-12-19 깨운 직후 탐색기가 잠깐 앞 창을 가져가는 건 무시 (예전엔 곧바로 다시 잠들어 비밀번호 칸에 글자가 안 들어갔음) */$('pwBox').classList.remove('on');cal.closeAll();setTimeout(maybePin,80)});
+window.addEventListener('blur',()=>{if(!isDesk()||EDITOR||MEMOW)return;if(Date.now()-(window.__wokeAt||0)<1500)return;/* 2026-12-19 깨운 직후 탐색기가 잠깐 앞 창을 가져가는 건 무시 (예전엔 곧바로 다시 잠들어 비밀번호 칸에 글자가 안 들어갔음) */$('pwBox').classList.remove('on');cal.closeAll();setTimeout(maybePin,80)});
 
 window.addEventListener('focus',()=>{if(!EDITOR)pull(false)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!EDITOR){pull(false);cal.checkAlarms()}});
@@ -980,7 +1071,15 @@ setInterval(()=>{if(EDITOR)return;pollN++;if(!RT.ok||pollN%3===0)pull(false);if(
 let dayKey=new Date().toDateString();
 setInterval(()=>{const d=new Date().toDateString();if(d!==dayKey&&!EDITOR){dayKey=d;if(!cal.editing())cal.render();setTimeout(()=>py('refresh'),400)}},60000);
 setInterval(()=>{if(!EDITOR){LAST='';pull(true)}},10*60*1000);
-if(EDITOR){
+if(MEMOW){
+  /* 로그인은 달력 창이 하고, 메모 창은 그 로그인을 같이 씀. 로그아웃·다른 계정이면 메모를 비움 */
+  const note=()=>{document.title='바탕화면 달력 메모'+(SES?'':' — 달력에서 로그인해 주세요')};
+  Promise.resolve(PY()?1:new Promise(r=>window.addEventListener('pywebviewready',r))).then(()=>PY().memo_cfg&&PY().memo_cfg()).then(g=>{cal.memoTop=!!(g&&g.top);cal.openMemo();pull(true)});
+  window.addEventListener('storage',e=>{if(e.key!=='mc_session')return;const was=SES&&SES.uid;let s=null;try{s=JSON.parse(e.newValue||'null')}catch(x){}
+    SES=s;if(!s||s.uid!==was){RT.stop();M={};PEND={};keepLocal();LAST='';cal.memoReset();if(s)pull(true)}note()});
+  document.addEventListener('mouseleave',()=>cal.memoFlush());window.addEventListener('blur',()=>cal.memoFlush());
+  note();
+}else if(EDITOR){
   /* ---------- 작은 편집창 (바탕화면에서 날짜를 더블클릭하면 그 옆에 뜸) ---------- */
   const NC=['','#ffe066','#ff9a9a','#8ce99a','#7cc4ff','#ffb35c'],NB=['','rgba(255,224,102,.35)','rgba(255,128,128,.38)','rgba(140,233,154,.32)','rgba(124,196,255,.38)'];
   const WDn=['일','월','화','수','목','금','토'];
