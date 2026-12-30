@@ -876,7 +876,7 @@ const SUB={ID:'deskcal_sub',S:null,busy:false,asked:false,prods:null,pick:'yearl
   async check(force){if(EDITOR||MEMOW||!SES||this.busy)return;if(!force&&Date.now()-this.at<(this.locked()?60000:3600000))return;this.at=Date.now();this.busy=true;
     try{await this.ask();const s=this.S;
       if(s&&s.on){const P=this.plug();let did=false;
-        if(P&&s.kind!=='sub'&&s.kind!=='gift'){const t=await this.owned(P);if(t&&(force||t!==this.sent)){const r=await this.fn({token:t,force:!!force});if(!r.error||r.error==='other')this.sent=t;this.err=r.error||'';did=true}}
+        if(P&&s.kind!=='sub'&&s.kind!=='gift'){const t=await this.owned(P);if(t&&(force||t!==this.sent)){const r=await this.fn({token:t,force:!!force}).catch(()=>({error:'server'}));if(!r.error||r.error==='other')this.sent=t;this.err=r.error||'';did=true}}
         if(!did&&s.store==='google'&&new Date(s.until)-this.now()<2*864e5){await this.fn({});did=true}
         if(did)await this.ask()}}
     catch(e){if(e.status!==404)console.warn('SUB',e)}
@@ -910,7 +910,7 @@ const SUB={ID:'deskcal_sub',S:null,busy:false,asked:false,prods:null,pick:'yearl
         M_.textContent=r.ok?'구독이 시작됐어요. 고맙습니다!':'결제는 됐는데 확인이 늦어지고 있어요. 잠시 뒤 「구독 다시 확인」을 눌러 주세요.'}}
     catch(e){if(!/cancel/i.test(String((e&&(e.code||e.message))||'')))M_.textContent='결제를 마치지 못했어요. 잠시 뒤에 다시 해 주세요.'}
     this.buying=false;$('sbGo').disabled=false;this.draw()},
-  async again(){const M_=$('sbM');M_.textContent='확인하는 중…';this.err='';await this.check(true);M_.textContent=this.err==='other'?'이 구독은 다른 달력 계정에서 쓰고 있어요. 그 계정으로 로그인해 주세요.':this.S&&(this.S.kind==='sub'||this.S.kind==='gift')?'확인했어요.':'아직 구독이 없어요.'}
+  async again(){const M_=$('sbM');M_.textContent='확인하는 중…';this.err='';await this.check(true);M_.textContent=this.err==='other'?'이 구독은 다른 달력 계정에서 쓰고 있어요. 그 계정으로 로그인해 주세요.':this.S&&(this.S.kind==='sub'||this.S.kind==='gift')?'확인했어요.':this.err?'결제는 찾았는데 서버 확인이 아직 안 됐어요. 다시 결제하지 마시고 조금 뒤에 눌러 주세요.':'아직 구독이 없어요.'}
 };
 
 /* 데이터: 이 기기에 먼저 저장 → 서버로 올림. 서버는 20초마다·창으로 돌아올 때 확인 */
