@@ -1177,7 +1177,8 @@ $('edit').addEventListener('mousedown',e=>{
 });
 
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
-window.__tick=(x,y)=>{try{return !!cal.tick(x,y)}catch(e){return false}};
+/* 바탕화면에 깔린 채로 한 번 눌러 바로 되는 것: 할 일 네모, 달 넘기기 화살표, 오늘로 (2026-12-31) */
+window.__tick=(x,y)=>{try{const el=document.elementFromPoint(x,y),n=el&&el.closest('.mc-head [data-a=prev],.mc-head [data-a=next],.mc-head [data-a=today]');if(n&&!cal.busy()){n.click();return true}return !!cal.tick(x,y)}catch(e){return false}};
 window.__dbl=(x,y)=>{window.__wokeAt=Date.now();try{cal.openAt(x,y)}catch(e){}};
 /* 바탕화면에서 더블클릭한 자리의 날짜와 칸 위치 (작은 편집창을 그 옆에 띄우려고) */
 window.__dateAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.mc-d');if(!c)return null;const r=c.getBoundingClientRect();return {d:c.dataset.d,l:r.left,t:r.top,w:r.width,h:r.height,vw:innerWidth}};
