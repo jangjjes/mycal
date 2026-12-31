@@ -236,7 +236,7 @@ html.andApp #bar button{font-size:22px;min-width:44px;height:40px}
     <div class="themes sTh"></div>
     <div class="lb">직접 고르기</div>
     <div class="cols"><label><input type="color" class="sWk"><span>평일 칸</span></label><label><input type="color" class="sWe"><span>주말 칸</span></label><label><input type="color" class="sFg"><span>글자</span></label></div>
-    <div class="sSide"><div class="lb">왼쪽 D-day · 할 일 칸</div><div class="cols"><label><input type="color" class="sSd"><span>칸</span></label><label><input type="color" class="sSf"><span>글자</span></label></div></div>
+    <div class="sSide"><div class="lb">왼쪽 할 일 칸</div><div class="cols"><label><input type="color" class="sSd"><span>칸</span></label><label><input type="color" class="sSf"><span>글자</span></label></div></div>
     <div class="row"><label class="k">칸 진하기</label><button class="stp" data-t="sCa" data-d="-1">−</button><input type="range" class="sCa" min="0.15" max="1" step="0.05"><button class="stp" data-t="sCa" data-d="1">＋</button><span class="v sCaV"></span></div>
     <div class="row" style="justify-content:flex-end"><button class="sm sReset">↺ 처음 색으로</button></div>
   </div>
@@ -270,7 +270,7 @@ function kIco(k){return (k||'event')==='birth'?CAKE_SVG:KIND[k||'event'][0]}  /*
 const REP={none:'한 번만',week:'매주',month:'매달',year:'매년'};
 const MODES=[['month','한 달'],['month2','두 달'],['w1','1주'],['w2','2주'],['w3','3주'],['w4','4주'],['w5','5주'],['w6','6주']];
 const FONTS=[['Malgun Gothic','맑은 고딕'],['NanumGothic','나눔고딕'],['NanumSquare','나눔스퀘어'],['NanumMyeongjo','나눔명조'],['Gulim','굴림'],['Dotum','돋움'],['Batang','바탕'],['Gungsuh','궁서'],['sans-serif','기본(핸드폰 글꼴)']];
-const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',sd:'',sf:'',ca:0.55,bul:true};   /* sd·sf: 왼쪽 D-day·할 일 칸 색·글자색 (비어 있으면 주말 칸·글자 색을 따라감) */
+const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',sd:'',sf:'',ca:0.55,bul:true};   /* sd·sf: 왼쪽 할 일 칸 색·글자색 (비어 있으면 주말 칸·글자 색을 따라감) */
 function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 const CSS=`
 .mc{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;color:var(--fg);font-family:var(--ff),"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -295,10 +295,7 @@ const CSS=`
 .mc-grid{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:0 0 8px 8px;overflow:hidden;min-height:0}
 .mc-d{background:var(--wkc);text-shadow:0 1px 1px rgba(0,0,0,.35);padding:3px 5px;overflow:hidden;cursor:default;display:flex;flex-direction:column;min-height:0;position:relative}
 .mc-d.we{background:var(--wec)}
-.mc-d.side{background:var(--sdc);color:var(--sfc)}  /* 2026-12-31 일요일 왼쪽: 그 주 D-day + 한 주 할 일 (원장님) */
-.mc-dd{position:relative;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:2px;margin-bottom:1px}
-.mc-dd div{font-size:calc(var(--fs) - 1px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.mc-dd b{color:#ffe066;margin-right:3px}.mc-dd .td b{background:#ff4d4d;color:#fff;border-radius:8px;padding:0 5px}
+.mc-d.side{background:var(--sdc);color:var(--sfc)}  /* 2026-12-31 일요일 왼쪽: 한 주 할 일 (원장님. D-day는 넣었다가 같은 날 뺌) */
 .mc-t .td1{padding-left:1.45em;text-indent:-1.45em}.mc-t .td1 i{display:inline-block;width:1.45em;text-indent:0;font-style:normal;cursor:pointer}
 .mc-t .td1.ok{opacity:.55}
 .mc-t .hint{opacity:.45;font-size:calc(var(--fs) - 2px)}
@@ -453,7 +450,7 @@ function MyCal(host,store,opt){
       <div class="c"><button class="mc-b" data-a="prev">‹</button><b class="mc-title"></b><button class="mc-b" data-a="next">›</button></div>
       <div class="r"><button class="mc-b" data-a="ev" title="생일·기념일·알림">🎂 이벤트</button><button class="mc-b" data-a="memo" title="메모장">📝 메모</button></div></div>
     <div class="mc-up"></div>
-    <div class="mc-wd"><div class="mc-side">D-day · 할 일</div>${WD.map((w,i)=>`<div class="${i===0?'su':''}">${w}요일</div>`).join('')}</div>
+    <div class="mc-wd"><div class="mc-side">할 일</div>${WD.map((w,i)=>`<div class="${i===0?'su':''}">${w}요일</div>`).join('')}</div>
     <div class="mc-grid"></div>`;
   const grid=root.querySelector('.mc-grid');
   function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
@@ -472,11 +469,10 @@ function MyCal(host,store,opt){
   }
   /* 한 주 할 일: '_week:그 주 일요일' 한 줄에 글로 저장. 끝낸 줄은 앞에 ✓ */
   const todo=t=>(t||'').split('\n').map((l,i)=>({i,ok:/^\s*✓/.test(l),s:l.replace(/^\s*✓\s*/,'')})).filter(x=>x.s.trim());
-  function sideCell(k,dd,cur){
+  function sideCell(k,cur){
     const wk='_week:'+k,v=store.get(wk)||{},T=todo(v.t);
-    const dh=dd.length?`<div class="mc-dd">${dd.map(([n,e])=>`<div class="${n?'':'td'}" data-ev="${e.id}" title="${esc(e.title)}"><b>${n===0?'오늘':'D-'+n}</b>${kIco(e.kind)} ${esc(e.title)}</div>`).join('')}</div>`:'';
     const th=T.length?T.map(x=>`<div class="td1${x.ok?' ok':''}"><i data-td="${x.i}">${x.ok?'☑':'☐'}</i>${x.ok?`<s>${esc(x.s)}</s>`:esc(x.s)}</div>`).join(''):cur&&!RO()?'<div class="hint">두 번 눌러 이번 주 할 일 적기</div>':'';
-    return `<div class="mc-d side mc-side" data-d="${wk}">${v.b?`<div class="hl" style="background:${v.b}"></div>`:''}${dh}<div class="mc-t" style="${v.c?'color:'+v.c:''}">${th}</div></div>`;
+    return `<div class="mc-d side mc-side" data-d="${wk}">${v.b?`<div class="hl" style="background:${v.b}"></div>`:''}<div class="mc-t" style="${v.c?'color:'+v.c:''}">${th}</div></div>`;
   }
   /* 할 일 네모를 누르면 끝남 표시 */
   function tick(el){
@@ -502,13 +498,9 @@ function MyCal(host,store,opt){
     else root.querySelector('.mc-title').textContent=`${base.getFullYear()}년 ${base.getMonth()+1}월`;
     grid.style.gridTemplateRows=`repeat(${R},minmax(${R>6?44:56}px,1fr))`;
     let h='';
-    /* D-day: 이벤트마다 오늘부터 가장 가까운 날 하나만, 그 날이 있는 주에. 화면 밖이어도 14일 안이면 맨 아랫줄에 */
-    const DD=Array.from({length:R},()=>[]),s0=key(s),end=addDays(s0,R*7-1),seen={};
-    if(evs.length&&end>=today){const far=s0<=today&&addDays(today,14)>end?addDays(today,14):end;
-      for(let k=today,n=0;k<=far;k=addDays(k,1),n++)evs.forEach(e=>{if(seen[e.id]||!occurs(e,k))return;seen[e.id]=1;if(k<s0)return;
-        const w=Math.min(R-1,Math.floor(Math.round((new Date(k+'T12:00')-new Date(s0+'T12:00'))/864e5)/7));DD[w].push([n,e])})}
+    const s0=key(s);
     for(let i=0;i<R*7;i++){
-      if(i%7===0){const k0=addDays(s0,i);h+=sideCell(k0,DD[i/7],k0<=today&&today<=addDays(k0,6))}
+      if(i%7===0){const k0=addDays(s0,i);h+=sideCell(k0,k0<=today&&today<=addDays(k0,6))}
       const d=new Date(s);d.setDate(s.getDate()+i);const k=key(d),v=store.get(k)||{},hol=holName(k),dw=d.getDay();
       const cls=['mc-d'];if(dw===0||dw===6)cls.push('we');if(dw===0||hol)cls.push('red');
       if(!W){const m0=base.getMonth(),m1=cfg.mode==='month2'?(m0+1)%12:m0;if(d.getMonth()!==m0&&d.getMonth()!==m1)cls.push('out')}
@@ -543,7 +535,6 @@ function MyCal(host,store,opt){
   grid.addEventListener('click',e=>{
     if(Date.now()-justClosed<350)return;
     if(tick(e.target))return;
-    {const v=e.target.closest('.mc-dd [data-ev]');if(v){close();openPan(v.dataset.ev);return}}
     const c=e.target.closest('.mc-d');if(!c)return;
     const now=Date.now();
     if(lastTap.k===c.dataset.d&&now-lastTap.t<450){lastTap={k:'',t:0};open(c.dataset.d,c)}
