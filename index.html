@@ -223,6 +223,7 @@ html.andApp #bar button{font-size:22px;min-width:44px;height:40px}
     <div class="lb">한 번에 보이는 기간</div>
     <select class="sMode" hidden></select><div class="chips sModeC"></div>
     <label class="sw2"><span>날짜에 음력 표시</span><input type="checkbox" class="sLun"><i></i></label>
+    <label class="sw2"><span>한 주 할 일 보이기</span><input type="checkbox" class="sSideOn"><i></i></label>
   </div>
   <div class="sg"><h5>🔤 글씨</h5>
     <div class="row"><label class="k">글씨체</label><select class="sFf"></select></div>
@@ -270,7 +271,7 @@ function kIco(k){return (k||'event')==='birth'?CAKE_SVG:KIND[k||'event'][0]}  /*
 const REP={none:'한 번만',week:'매주',month:'매달',year:'매년'};
 const MODES=[['month','한 달'],['month2','두 달'],['w1','1주'],['w2','2주'],['w3','3주'],['w4','4주'],['w5','5주'],['w6','6주']];
 const FONTS=[['Malgun Gothic','맑은 고딕'],['NanumGothic','나눔고딕'],['NanumSquare','나눔스퀘어'],['NanumMyeongjo','나눔명조'],['Gulim','굴림'],['Dotum','돋움'],['Batang','바탕'],['Gungsuh','궁서'],['sans-serif','기본(핸드폰 글꼴)']];
-const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',sd:'',sf:'',ca:0.55,bul:true};   /* sd·sf: 왼쪽 할 일 칸 색·글자색 (비어 있으면 주말 칸·글자 색을 따라감) */
+const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',side:true,sd:'',sf:'',ca:0.55,bul:true};   /* sd·sf: 왼쪽 할 일 칸 색·글자색 (비어 있으면 주말 칸·글자 색을 따라감) */
 function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 const CSS=`
 .mc{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;color:var(--fg);font-family:var(--ff),"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -370,6 +371,7 @@ const CSS=`
 .mc-memo .cs{display:grid;grid-template-columns:repeat(7,1fr)}
 .mc-memo .cs button{height:38px;border-radius:0;font-size:16px}
 @media (max-width:700px){.mc-memo .me{font-size:16px;--l:26px}}
+.mc-noside .mc-wd,.mc-noside .mc-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.mc-noside .mc-side{display:none!important}.mc-up:empty{display:none}  /* 2026-12-31 설정에서 할 일 칸 빼기 */
 @media (min-width:701px){.mc-up{display:none!important}}
 @media (max-width:700px){.sSide{display:none}.mc-wd,.mc-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.mc-side{display:none!important}.mc-up .wk{display:inline}.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
@@ -454,7 +456,7 @@ function MyCal(host,store,opt){
     <div class="mc-grid"></div>`;
   const grid=root.querySelector('.mc-grid');
   function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
-  function applyVars(){const s=root.style,a=+cfg.ca;s.setProperty('--fs',cfg.fs+'px');s.setProperty('--efs',(cfg.efs||cfg.fs)+'px');s.setProperty('--lh',cfg.lh);s.setProperty('--ff',`"${cfg.ff}"`);s.setProperty('--fg',cfg.fg);
+  function applyVars(){const s=root.style,a=+cfg.ca;root.classList.toggle('mc-noside',cfg.side===false);s.setProperty('--fs',cfg.fs+'px');s.setProperty('--efs',(cfg.efs||cfg.fs)+'px');s.setProperty('--lh',cfg.lh);s.setProperty('--ff',`"${cfg.ff}"`);s.setProperty('--fg',cfg.fg);
     s.setProperty('--wkc',rgba(cfg.wk,a));s.setProperty('--wec',rgba(cfg.we,Math.min(1,a+0.3)));s.setProperty('--hdc',rgba(cfg.wk,Math.min(1,a+0.1)));s.setProperty('--wdc',rgba(cfg.we,Math.min(1,a+0.25)));s.setProperty('--sdc',rgba(cfg.sd||cfg.we,Math.min(1,a+0.25)));s.setProperty('--sfc',cfg.sf||cfg.fg);s.setProperty('--line','rgba(170,225,255,.55)');s.setProperty('--wk',cfg.wk);s.setProperty('--we',cfg.we);if(opt.onTheme)opt.onTheme(cfg)}
   function nWeeks(){return /^w\d$/.test(cfg.mode)?+cfg.mode[1]:0}
   function startDay(){
@@ -487,7 +489,7 @@ function MyCal(host,store,opt){
     const up=root.querySelector('.mc-up'),today=key(new Date()),L=[],evs=EV();
     for(let i=0;i<=14&&evs.length;i++){const k=addDays(today,i);evs.forEach(e=>{if(occurs(e,k))L.push([i,e])})}
     const wk='_week:'+addDays(today,-new Date().getDay()),T=todo((store.get(wk)||{}).t);
-    up.innerHTML=`<span class="wk" data-wk="${wk}">📋 이번 주 할 일${T.length?` ${T.filter(x=>x.ok).length}/${T.length}`:''}</span>`+L.slice(0,8).map(([i,e])=>`<span class="${i===0?'td':''}" data-ev="${e.id}">${i===0?'오늘':i===1?'내일':'D-'+i} ${kIco(e.kind)} ${esc(e.title)}</span>`).join('');
+    up.innerHTML=(cfg.side===false?'':`<span class="wk" data-wk="${wk}">📋 이번 주 할 일${T.length?` ${T.filter(x=>x.ok).length}/${T.length}`:''}</span>`)+L.slice(0,8).map(([i,e])=>`<span class="${i===0?'td':''}" data-ev="${e.id}">${i===0?'오늘':i===1?'내일':'D-'+i} ${kIco(e.kind)} ${esc(e.title)}</span>`).join('');
   }
   function render(){
     if(ed)return;
@@ -1091,6 +1093,8 @@ function buildSettings(box){
   q('.sMode').innerHTML=MyCal.MODES.map(m=>`<option value="${m[0]}" ${m[0]===c.mode?'selected':''}>${m[1]} 보기</option>`).join('');
   q('.sFf').innerHTML=MyCal.FONTS.map(f=>`<option value="${f[0]}" ${f[0]===c.ff?'selected':''} style="font-family:'${f[0]}'">${f[1]}</option>`).join('');
   q('.sLun').checked=!!c.lunar;
+  const sideOn=()=>{q('.sSide').hidden=c.side===false};q('.sSideOn').checked=c.side!==false;sideOn();
+  q('.sSideOn').onchange=e=>{cal.setCfg({side:e.target.checked});sideOn()};
   q('.sFs').value=c.fs;q('.sFsV').textContent=c.fs+'px';{const e=c.efs||(isDesk()?14:c.fs);q('.sEfs').value=e;q('.sEfsV').textContent=e+'px'}
   q('.sLh').value=c.lh;q('.sLhV').textContent=(+c.lh).toFixed(2);
   const sideSync=()=>{q('.sSd').value=c.sd||c.we;q('.sSf').value=c.sf||c.fg};
