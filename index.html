@@ -288,12 +288,20 @@ const CSS=`
 .mc-up{display:flex;gap:6px;flex-wrap:wrap;padding:4px 6px;justify-content:center;background:var(--hdc);border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .mc-up span{font-size:12px;background:rgba(255,224,102,.18);border:1px solid rgba(255,224,102,.55);border-radius:20px;padding:2px 10px;cursor:pointer;white-space:nowrap}
 .mc-up span.td{background:rgba(255,128,128,.3);border-color:#ff9a9a;font-weight:700}
-.mc-wd{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;font-weight:700;text-align:center;background:var(--wdc);border:1px solid var(--line);border-bottom:0;padding:3px 0}
+.mc-wd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font-size:12px;font-weight:700;text-align:center;background:var(--wdc);border:1px solid var(--line);border-bottom:0;padding:3px 0}
 .mc-wd div{border-left:1px solid var(--line)}.mc-wd div:first-child{border-left:0}
 .mc-wd .su{color:#ff2b2b}
-.mc-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:0 0 8px 8px;overflow:hidden;min-height:0}
+.mc-grid{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:0 0 8px 8px;overflow:hidden;min-height:0}
 .mc-d{background:var(--wkc);text-shadow:0 1px 1px rgba(0,0,0,.35);padding:3px 5px;overflow:hidden;cursor:default;display:flex;flex-direction:column;min-height:0;position:relative}
 .mc-d.we{background:var(--wec)}
+.mc-d.side{background:var(--wdc)}  /* 2026-12-31 일요일 왼쪽: 그 주 D-day + 한 주 할 일 (원장님) */
+.mc-dd{position:relative;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:2px;margin-bottom:1px}
+.mc-dd div{font-size:calc(var(--fs) - 1px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mc-dd b{color:#ffe066;margin-right:3px}.mc-dd .td b{background:#ff4d4d;color:#fff;border-radius:8px;padding:0 5px}
+.mc-t .td1{padding-left:1.45em;text-indent:-1.45em}.mc-t .td1 i{display:inline-block;width:1.45em;text-indent:0;font-style:normal;cursor:pointer}
+.mc-t .td1.ok{opacity:.55}
+.mc-t .hint{opacity:.45;font-size:calc(var(--fs) - 2px)}
+.mc-up .wk{display:none}
 .mc-d .hl{position:absolute;inset:0;pointer-events:none}
 .mc-d.out>*{opacity:.55}
 .mc-d.today{box-shadow:inset 0 0 0 2px #ff4d4d}
@@ -364,7 +372,8 @@ const CSS=`
 .mc-memo .cs{display:grid;grid-template-columns:repeat(7,1fr)}
 .mc-memo .cs button{height:38px;border-radius:0;font-size:16px}
 @media (max-width:700px){.mc-memo .me{font-size:16px;--l:26px}}
-@media (max-width:700px){.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
+@media (min-width:701px){.mc-up{display:none!important}}
+@media (max-width:700px){.mc-wd,.mc-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.mc-side{display:none!important}.mc-up .wk{display:inline}.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
 function p2(n){return String(n).padStart(2,'0')}
 function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -426,6 +435,7 @@ function evDesc(ev){
 }
 function loadCfg(k){let c={};try{c=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){}c=Object.assign({},DEF,c);if(c.mode==='weeks')c.mode='w'+(c.weeks||4);if(c.we==='#04335e')c.we=DEF.we;return c}
 
+function weekName(k){const a=k.replace('_week:',''),b=addDays(a,6),f=x=>+x.slice(5,7)+'/'+ +x.slice(8);return f(a)+' ~ '+f(b)+' 할 일'}
 function MyCal(host,store,opt){
   opt=opt||{};
   if(!document.getElementById('mc-css')){const s=document.createElement('style');s.id='mc-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -442,7 +452,7 @@ function MyCal(host,store,opt){
       <div class="c"><button class="mc-b" data-a="prev">‹</button><b class="mc-title"></b><button class="mc-b" data-a="next">›</button></div>
       <div class="r"><button class="mc-b" data-a="ev" title="생일·기념일·알림">🎂 이벤트</button><button class="mc-b" data-a="memo" title="메모장">📝 메모</button></div></div>
     <div class="mc-up"></div>
-    <div class="mc-wd">${WD.map((w,i)=>`<div class="${i===0?'su':''}">${w}요일</div>`).join('')}</div>
+    <div class="mc-wd"><div class="mc-side">D-day · 할 일</div>${WD.map((w,i)=>`<div class="${i===0?'su':''}">${w}요일</div>`).join('')}</div>
     <div class="mc-grid"></div>`;
   const grid=root.querySelector('.mc-grid');
   function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
@@ -459,11 +469,28 @@ function MyCal(host,store,opt){
     const last=new Date(base.getFullYear(),base.getMonth()+months,0);
     return Math.ceil((f.getDay()+Math.round((last-f)/864e5)+1)/7);
   }
+  /* 한 주 할 일: '_week:그 주 일요일' 한 줄에 글로 저장. 끝낸 줄은 앞에 ✓ */
+  const todo=t=>(t||'').split('\n').map((l,i)=>({i,ok:/^\s*✓/.test(l),s:l.replace(/^\s*✓\s*/,'')})).filter(x=>x.s.trim());
+  function sideCell(k,dd,cur){
+    const wk='_week:'+k,v=store.get(wk)||{},T=todo(v.t);
+    const dh=dd.length?`<div class="mc-dd">${dd.map(([n,e])=>`<div class="${n?'':'td'}" data-ev="${e.id}" title="${esc(e.title)}"><b>${n===0?'오늘':'D-'+n}</b>${kIco(e.kind)} ${esc(e.title)}</div>`).join('')}</div>`:'';
+    const th=T.length?T.map(x=>`<div class="td1${x.ok?' ok':''}"><i data-td="${x.i}">${x.ok?'☑':'☐'}</i>${x.ok?`<s>${esc(x.s)}</s>`:esc(x.s)}</div>`).join(''):cur&&!RO()?'<div class="hint">두 번 눌러 이번 주 할 일 적기</div>':'';
+    return `<div class="mc-d side mc-side" data-d="${wk}">${v.b?`<div class="hl" style="background:${v.b}"></div>`:''}${dh}<div class="mc-t" style="${v.c?'color:'+v.c:''}">${th}</div></div>`;
+  }
+  /* 할 일 네모를 누르면 끝남 표시 */
+  function tick(el){
+    const b=el&&el.closest&&el.closest('[data-td]'),c=b&&b.closest('.mc-d.side');if(!c||ed||pan||RO())return false;
+    const k=c.dataset.d,v=store.get(k);if(!v)return false;const L=(v.t||'').split('\n'),i=+b.dataset.td;if(L[i]===undefined)return false;
+    L[i]=/^\s*✓/.test(L[i])?L[i].replace(/^\s*✓\s*/,''):'✓ '+L[i];
+    const y=c.querySelector('.mc-t').scrollTop;store.set(k,Object.assign({},v,{t:L.join('\n')}));render();
+    const n=grid.querySelector(`[data-d="${k}"] .mc-t`);if(n)n.scrollTop=y;return true;
+  }
+  me.tick=(x,y)=>tick(document.elementFromPoint(x,y));
   function renderUp(){
     const up=root.querySelector('.mc-up'),today=key(new Date()),L=[],evs=EV();
     for(let i=0;i<=14&&evs.length;i++){const k=addDays(today,i);evs.forEach(e=>{if(occurs(e,k))L.push([i,e])})}
-    up.style.display=L.length?'':'none';
-    up.innerHTML=L.slice(0,8).map(([i,e])=>`<span class="${i===0?'td':''}" data-ev="${e.id}">${i===0?'오늘':i===1?'내일':'D-'+i} ${kIco(e.kind)} ${esc(e.title)}</span>`).join('');
+    const wk='_week:'+addDays(today,-new Date().getDay()),T=todo((store.get(wk)||{}).t);
+    up.innerHTML=`<span class="wk" data-wk="${wk}">📋 이번 주 할 일${T.length?` ${T.filter(x=>x.ok).length}/${T.length}`:''}</span>`+L.slice(0,8).map(([i,e])=>`<span class="${i===0?'td':''}" data-ev="${e.id}">${i===0?'오늘':i===1?'내일':'D-'+i} ${kIco(e.kind)} ${esc(e.title)}</span>`).join('');
   }
   function render(){
     if(ed)return;
@@ -474,7 +501,13 @@ function MyCal(host,store,opt){
     else root.querySelector('.mc-title').textContent=`${base.getFullYear()}년 ${base.getMonth()+1}월`;
     grid.style.gridTemplateRows=`repeat(${R},minmax(${R>6?44:56}px,1fr))`;
     let h='';
+    /* D-day: 이벤트마다 오늘부터 가장 가까운 날 하나만, 그 날이 있는 주에. 화면 밖이어도 14일 안이면 맨 아랫줄에 */
+    const DD=Array.from({length:R},()=>[]),s0=key(s),end=addDays(s0,R*7-1),seen={};
+    if(evs.length&&end>=today){const far=s0<=today&&addDays(today,14)>end?addDays(today,14):end;
+      for(let k=today,n=0;k<=far;k=addDays(k,1),n++)evs.forEach(e=>{if(seen[e.id]||!occurs(e,k))return;seen[e.id]=1;if(k<s0)return;
+        const w=Math.min(R-1,Math.floor(Math.round((new Date(k+'T12:00')-new Date(s0+'T12:00'))/864e5)/7));DD[w].push([n,e])})}
     for(let i=0;i<R*7;i++){
+      if(i%7===0){const k0=addDays(s0,i);h+=sideCell(k0,DD[i/7],k0<=today&&today<=addDays(k0,6))}
       const d=new Date(s);d.setDate(s.getDate()+i);const k=key(d),v=store.get(k)||{},hol=holName(k),dw=d.getDay();
       const cls=['mc-d'];if(dw===0||dw===6)cls.push('we');if(dw===0||hol)cls.push('red');
       if(!W){const m0=base.getMonth(),m1=cfg.mode==='month2'?(m0+1)%12:m0;if(d.getMonth()!==m0&&d.getMonth()!==m1)cls.push('out')}
@@ -502,12 +535,14 @@ function MyCal(host,store,opt){
     else if(x==='today'){base=new Date();base.setHours(0,0,0,0);render()}
     else if(x==='ev')openPan();
   });
-  root.querySelector('.mc-up').addEventListener('click',e=>{const s=e.target.closest('[data-ev]');if(s){close();openPan(s.dataset.ev)}});
+  root.querySelector('.mc-up').addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){open(w.dataset.wk,w);return}const s=e.target.closest('[data-ev]');if(s){close();openPan(s.dataset.ev)}});
 
   /* 날짜 칸: 두 번 눌러야 열림 (PC 더블클릭·핸드폰 두 번 톡) */
   let justClosed=0,lastTap={k:'',t:0};
   grid.addEventListener('click',e=>{
     if(Date.now()-justClosed<350)return;
+    if(tick(e.target))return;
+    {const v=e.target.closest('.mc-dd [data-ev]');if(v){close();openPan(v.dataset.ev);return}}
     const c=e.target.closest('.mc-d');if(!c)return;
     const now=Date.now();
     if(lastTap.k===c.dataset.d&&now-lastTap.t<450){lastTap={k:'',t:0};open(c.dataset.d,c)}
@@ -525,16 +560,16 @@ function MyCal(host,store,opt){
     close();closePan();
     cell=cell||grid.querySelector(`[data-d="${k}"]`);if(!cell)return;
     const v=store.get(k)||{};
-    const [y,m,d]=k.split('-').map(Number),w=WD[new Date(y,m-1,d).getDay()],L=lunar(k),hol=holName(k);
-    const evs=EV().filter(e=>occurs(e,k));
+    const wk=k.startsWith('_week:')?weekName(k):'',[y,m,d]=k.replace('_week:','').split('-').map(Number),w=WD[new Date(y,m-1,d).getDay()],L=wk?null:lunar(k),hol=wk?'':holName(k);
+    const evs=wk?[]:EV().filter(e=>occurs(e,k));
     const el=document.createElement('div');el.className='mc-pop mc-ed';
-    el.innerHTML=`<h4>${m}월 ${d}일 (${w})${hol?`<small style="color:#d9342b;font-weight:400">${hol}</small>`:''}${L?`<small style="font-weight:400;color:#8a8f9c;font-size:11px">음 ${L.leap?'윤':''}${L.m}.${L.d}</small>`:''}<span>바깥 누르면 저장</span><button class="mc-b pri" data-x="done" style="padding:2px 9px">완료</button></h4>
-      <textarea spellcheck="false" lang="ko" inputmode="text" placeholder="일정·메모를 적으세요 (Enter로 줄바꿈)"></textarea>
+    el.innerHTML=`<h4>${wk||`${m}월 ${d}일 (${w})`}${hol?`<small style="color:#d9342b;font-weight:400">${hol}</small>`:''}${L?`<small style="font-weight:400;color:#8a8f9c;font-size:11px">음 ${L.leap?'윤':''}${L.m}.${L.d}</small>`:''}<span>바깥 누르면 저장</span><button class="mc-b pri" data-x="done" style="padding:2px 9px">완료</button></h4>
+      <textarea spellcheck="false" lang="ko" inputmode="text" placeholder="${wk?'한 줄에 할 일 하나씩':'일정·메모를 적으세요'} (Enter로 줄바꿈)"></textarea>
       <div class="mc-row"><em>글자색</em>${NOTE_C.map(c=>`<button class="mc-sw" data-c="${c}" style="background:${c||'#fff'}"></button>`).join('')}</div>
       <div class="mc-row"><em>칸 강조</em>${NOTE_B.map(c=>`<button class="mc-sw ${c?'mcdk':'none'}" data-b="${c}" style="${c?`background:linear-gradient(${c},${c}),#0a8ee6`:''}"></button>`).join('')}
         <span class="mc-sp"></span><button class="mc-b" data-x="undo" style="display:none">↺ 되돌리기</button><button class="mc-b" data-x="clr">전체 삭제</button></div>
       <div class="mc-edev">${evs.map(e=>`<div data-ev="${e.id}">${kIco(e.kind)} ${esc(e.title)} <span style="color:#8a8f9c">${esc(evDesc(e))}</span></div>`).join('')}</div>
-      <div class="mc-row"><button class="mc-b" data-x="addev" style="width:100%">＋ 이 날 생일·기념일·알림 추가</button></div>`;
+      ${wk?'':'<div class="mc-row"><button class="mc-b" data-x="addev" style="width:100%">＋ 이 날 생일·기념일·알림 추가</button></div>'}`;
     root.appendChild(el);
     ed={date:k,el,ta:el.querySelector('textarea'),c:v.c||'',b:v.b||'',orig:JSON.stringify({t:v.t||'',c:v.c||'',b:v.b||''})};
     ed.ta.value=v.t||'';
@@ -796,7 +831,7 @@ function MyCal(host,store,opt){
   render();
   return me;
 }
-MyCal.lunar=lunar;MyCal.occurs=occurs;MyCal.holName=holName;
+MyCal.lunar=lunar;MyCal.occurs=occurs;MyCal.holName=holName;MyCal.weekName=weekName;
 MyCal.MODES=MODES;MyCal.FONTS=FONTS;MyCal.DEF=DEF;
 window.MyCal=MyCal;
 })();
@@ -1139,6 +1174,7 @@ $('edit').addEventListener('mousedown',e=>{
 });
 
 /* ---------- 바탕화면: 더블클릭으로 깨어났다가, 다른 곳을 누르면 다시 바탕화면 그림으로 ---------- */
+window.__tick=(x,y)=>{try{return !!cal.tick(x,y)}catch(e){return false}};
 window.__dbl=(x,y)=>{window.__wokeAt=Date.now();try{cal.openAt(x,y)}catch(e){}};
 /* 바탕화면에서 더블클릭한 자리의 날짜와 칸 위치 (작은 편집창을 그 옆에 띄우려고) */
 window.__dateAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.mc-d');if(!c)return null;const r=c.getBoundingClientRect();return {d:c.dataset.d,l:r.left,t:r.top,w:r.width,h:r.height,vw:innerWidth}};
@@ -1250,10 +1286,11 @@ if(MEMOW){
   const edFont=()=>{try{let c={};try{c=JSON.parse(localStorage.getItem('mc_cfg')||'{}')||{}}catch(x){}const t=$('e2t');t.style.fontSize=(c.efs||14)+'px';if(c.ff)t.style.fontFamily=`"${c.ff}","Malgun Gothic",sans-serif`}catch(e){}};
   edFont();window.addEventListener('storage',e=>{if(e.key==='mc_cfg')edFont()});
   window.openDay=k=>{
-    edFont();loadLocal();const v=M[k]||{};const [y,m,d]=k.split('-').map(Number);
+    edFont();loadLocal();const v=M[k]||{},wk=k.startsWith('_week:');const [y,m,d]=k.replace('_week:','').split('-').map(Number);
     e2={k,c:v.c||'',b:v.b||'',orig:JSON.stringify({t:v.t||'',c:v.c||'',b:v.b||''})};
-    $('e2d').textContent=`${y}년 ${m}월 ${d}일 (${WDn[new Date(y,m-1,d).getDay()]})`;
-    const hol=MyCal.holName?MyCal.holName(k):'',L=MyCal.lunar?MyCal.lunar(k):null;
+    $('e2t').placeholder=wk?'한 줄에 할 일 하나씩 적으세요':'일정·메모를 적으세요';
+    $('e2d').textContent=wk?MyCal.weekName(k):`${y}년 ${m}월 ${d}일 (${WDn[new Date(y,m-1,d).getDay()]})`;
+    const hol=!wk&&MyCal.holName?MyCal.holName(k):'',L=!wk&&MyCal.lunar?MyCal.lunar(k):null;
     $('e2s').textContent=hol||(L?`음 ${L.leap?'윤':''}${L.m}.${L.d}`:'');$('e2s').className=hol?'hol':'';
     $('e2t').value=v.t||'';paint();
     {const lk=SUB.locked();$('e2t').readOnly=lk;$('ed2').classList.toggle('ro',lk);if(lk){$('e2s').className='hol';$('e2s').textContent='보기만 돼요 · 설정 → 구독'}}
