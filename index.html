@@ -236,6 +236,7 @@ html.andApp #bar button{font-size:22px;min-width:44px;height:40px}
     <div class="themes sTh"></div>
     <div class="lb">직접 고르기</div>
     <div class="cols"><label><input type="color" class="sWk"><span>평일 칸</span></label><label><input type="color" class="sWe"><span>주말 칸</span></label><label><input type="color" class="sFg"><span>글자</span></label></div>
+    <div class="sSide"><div class="lb">왼쪽 D-day · 할 일 칸</div><div class="cols"><label><input type="color" class="sSd"><span>칸</span></label><label><input type="color" class="sSf"><span>글자</span></label></div></div>
     <div class="row"><label class="k">칸 진하기</label><button class="stp" data-t="sCa" data-d="-1">−</button><input type="range" class="sCa" min="0.15" max="1" step="0.05"><button class="stp" data-t="sCa" data-d="1">＋</button><span class="v sCaV"></span></div>
     <div class="row" style="justify-content:flex-end"><button class="sm sReset">↺ 처음 색으로</button></div>
   </div>
@@ -269,7 +270,7 @@ function kIco(k){return (k||'event')==='birth'?CAKE_SVG:KIND[k||'event'][0]}  /*
 const REP={none:'한 번만',week:'매주',month:'매달',year:'매년'};
 const MODES=[['month','한 달'],['month2','두 달'],['w1','1주'],['w2','2주'],['w3','3주'],['w4','4주'],['w5','5주'],['w6','6주']];
 const FONTS=[['Malgun Gothic','맑은 고딕'],['NanumGothic','나눔고딕'],['NanumSquare','나눔스퀘어'],['NanumMyeongjo','나눔명조'],['Gulim','굴림'],['Dotum','돋움'],['Batang','바탕'],['Gungsuh','궁서'],['sans-serif','기본(핸드폰 글꼴)']];
-const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',ca:0.55,bul:true};
+const DEF={fs:13,lh:1.35,ff:'Malgun Gothic',mode:'month',lunar:false,wk:'#0a8ee6',we:'#0a1d4a',fg:'#ffffff',sd:'',sf:'',ca:0.55,bul:true};   /* sd·sf: 왼쪽 D-day·할 일 칸 색·글자색 (비어 있으면 주말 칸·글자 색을 따라감) */
 function rgba(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 const CSS=`
 .mc{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;color:var(--fg);font-family:var(--ff),"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -294,7 +295,7 @@ const CSS=`
 .mc-grid{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:0 0 8px 8px;overflow:hidden;min-height:0}
 .mc-d{background:var(--wkc);text-shadow:0 1px 1px rgba(0,0,0,.35);padding:3px 5px;overflow:hidden;cursor:default;display:flex;flex-direction:column;min-height:0;position:relative}
 .mc-d.we{background:var(--wec)}
-.mc-d.side{background:var(--wdc)}  /* 2026-12-31 일요일 왼쪽: 그 주 D-day + 한 주 할 일 (원장님) */
+.mc-d.side{background:var(--sdc);color:var(--sfc)}  /* 2026-12-31 일요일 왼쪽: 그 주 D-day + 한 주 할 일 (원장님) */
 .mc-dd{position:relative;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:2px;margin-bottom:1px}
 .mc-dd div{font-size:calc(var(--fs) - 1px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .mc-dd b{color:#ffe066;margin-right:3px}.mc-dd .td b{background:#ff4d4d;color:#fff;border-radius:8px;padding:0 5px}
@@ -373,7 +374,7 @@ const CSS=`
 .mc-memo .cs button{height:38px;border-radius:0;font-size:16px}
 @media (max-width:700px){.mc-memo .me{font-size:16px;--l:26px}}
 @media (min-width:701px){.mc-up{display:none!important}}
-@media (max-width:700px){.mc-wd,.mc-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.mc-side{display:none!important}.mc-up .wk{display:inline}.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
+@media (max-width:700px){.sSide{display:none}.mc-wd,.mc-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.mc-side{display:none!important}.mc-up .wk{display:inline}.mc-t{font-size:calc(var(--fs) - 4px)}.mc-ev{font-size:calc(var(--fs) - 5px)}.mc-head .tdy{display:none}.mc-wd div{font-size:11px}.mc-d{padding:2px 3px}.mc-n small,.mc-n .lu{display:none}.mc-n .lu.l1{display:inline}.mc-head b{font-size:17px}.mc-b{padding:3px 8px}.mc-t::-webkit-scrollbar{width:6px}}
 `;
 function p2(n){return String(n).padStart(2,'0')}
 function key(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -457,7 +458,7 @@ function MyCal(host,store,opt){
   const grid=root.querySelector('.mc-grid');
   function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
   function applyVars(){const s=root.style,a=+cfg.ca;s.setProperty('--fs',cfg.fs+'px');s.setProperty('--efs',(cfg.efs||cfg.fs)+'px');s.setProperty('--lh',cfg.lh);s.setProperty('--ff',`"${cfg.ff}"`);s.setProperty('--fg',cfg.fg);
-    s.setProperty('--wkc',rgba(cfg.wk,a));s.setProperty('--wec',rgba(cfg.we,Math.min(1,a+0.3)));s.setProperty('--hdc',rgba(cfg.wk,Math.min(1,a+0.1)));s.setProperty('--wdc',rgba(cfg.we,Math.min(1,a+0.25)));s.setProperty('--line','rgba(170,225,255,.55)');s.setProperty('--wk',cfg.wk);s.setProperty('--we',cfg.we);if(opt.onTheme)opt.onTheme(cfg)}
+    s.setProperty('--wkc',rgba(cfg.wk,a));s.setProperty('--wec',rgba(cfg.we,Math.min(1,a+0.3)));s.setProperty('--hdc',rgba(cfg.wk,Math.min(1,a+0.1)));s.setProperty('--wdc',rgba(cfg.we,Math.min(1,a+0.25)));s.setProperty('--sdc',rgba(cfg.sd||cfg.we,Math.min(1,a+0.25)));s.setProperty('--sfc',cfg.sf||cfg.fg);s.setProperty('--line','rgba(170,225,255,.55)');s.setProperty('--wk',cfg.wk);s.setProperty('--we',cfg.we);if(opt.onTheme)opt.onTheme(cfg)}
   function nWeeks(){return /^w\d$/.test(cfg.mode)?+cfg.mode[1]:0}
   function startDay(){
     if(nWeeks()){const d=new Date(base);d.setDate(d.getDate()-d.getDay());return d}
@@ -1101,19 +1102,21 @@ function buildSettings(box){
   q('.sLun').checked=!!c.lunar;
   q('.sFs').value=c.fs;q('.sFsV').textContent=c.fs+'px';{const e=c.efs||(isDesk()?14:c.fs);q('.sEfs').value=e;q('.sEfsV').textContent=e+'px'}
   q('.sLh').value=c.lh;q('.sLhV').textContent=(+c.lh).toFixed(2);
-  q('.sWk').value=c.wk;q('.sWe').value=c.we;q('.sFg').value=c.fg;
+  const sideSync=()=>{q('.sSd').value=c.sd||c.we;q('.sSf').value=c.sf||c.fg};
+  q('.sWk').value=c.wk;q('.sWe').value=c.we;q('.sFg').value=c.fg;sideSync();
   q('.sMode').onchange=e=>cal.setCfg({mode:e.target.value});
   q('.sFf').onchange=e=>cal.setCfg({ff:e.target.value});
   q('.sLun').onchange=e=>cal.setCfg({lunar:e.target.checked});
   q('.sFs').oninput=e=>{q('.sFsV').textContent=e.target.value+'px';cal.setCfg({fs:+e.target.value})};
   q('.sEfs').oninput=e=>{q('.sEfsV').textContent=e.target.value+'px';cal.setCfg({efs:+e.target.value})};
   q('.sLh').oninput=e=>{q('.sLhV').textContent=(+e.target.value).toFixed(2);cal.setCfg({lh:+e.target.value})};
-  q('.sWk').oninput=e=>cal.setCfg({wk:e.target.value});q('.sWe').oninput=e=>cal.setCfg({we:e.target.value});q('.sFg').oninput=e=>cal.setCfg({fg:e.target.value});
+  q('.sWk').oninput=e=>cal.setCfg({wk:e.target.value});q('.sWe').oninput=e=>{cal.setCfg({we:e.target.value});sideSync()};q('.sFg').oninput=e=>{cal.setCfg({fg:e.target.value});sideSync()};
+  q('.sSd').oninput=e=>cal.setCfg({sd:e.target.value});q('.sSf').oninput=e=>cal.setCfg({sf:e.target.value});
   q('.sCa').value=c.ca;q('.sCaV').textContent=Math.round(c.ca*100)+'%';
   q('.sCa').oninput=e=>{q('.sCaV').textContent=Math.round(e.target.value*100)+'%';cal.setCfg({ca:+e.target.value})};
   {const bc=q('.sBulC'),cur=c.bul==='num'?'num':c.bul===false?'0':'1';bc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));
    bc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cal.setCfg({bul:v==='num'?'num':v==='1'});bc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}  /* 2026-12-27 없음·점·숫자 */
-  q('.sReset').onclick=()=>{const D=MyCal.DEF;cal.setCfg({wk:D.wk,we:D.we,fg:D.fg,ca:D.ca});q('.sWk').value=D.wk;q('.sWe').value=D.we;q('.sFg').value=D.fg;q('.sCa').value=D.ca;q('.sCaV').textContent=Math.round(D.ca*100)+'%'};
+  q('.sReset').onclick=()=>{const D=MyCal.DEF;cal.setCfg({wk:D.wk,we:D.we,fg:D.fg,sd:'',sf:'',ca:D.ca});sideSync();q('.sWk').value=D.wk;q('.sWe').value=D.we;q('.sFg').value=D.fg;q('.sCa').value=D.ca;q('.sCaV').textContent=Math.round(D.ca*100)+'%'};
   q('.sInfo').innerHTML=`<b>${(SES&&SES.email)||'로그인 안 됨'}</b> · 저장 ${lastOk?hhmm(lastOk):'아직 없음'}${Object.keys(PEND).length?` · <b style="color:#b45309">안 보낸 내용 ${Object.keys(PEND).length}개</b>`:''}${lastErr?`<br><b style="color:#d9342b">문제: ${lastErr.replace(/[<>&]/g,'')}</b>`:''}`;  /* 2026-12-27 계정 칸 한 줄로 */
   const signOut=()=>{RT.stop();Auth.store(null);SUB.S=null;SUB.at=0;SUB.sent='';$('bSub').classList.remove('on');$('subBox').classList.remove('on');M={};PEND={};keepLocal();memoWipe();LAST='';lastOk=null;cal.render();$('cfg').classList.remove('on');endEdit(true);st('','');showLogin()};
   q('.sOut').onclick=signOut;
@@ -1135,7 +1138,7 @@ function buildSettings(box){
   const TH=[['파랑','#0a8ee6','#0a1d4a','#ffffff'],['남색','#27408b','#101a3d','#ffffff'],['초록','#1f8a5b','#0f3d2e','#ffffff'],['보라','#6a4fc4','#2a1f5c','#ffffff'],['회색','#5b6474','#232936','#ffffff']];
   const th=q('.sTh');th.innerHTML=TH.map((t,i)=>`<button data-i="${i}"><b style="background:linear-gradient(90deg,${t[1]} 62%,${t[2]} 62%)"></b>${t[0]}</button>`).join('');
   const thSync=()=>th.querySelectorAll('button').forEach(b=>{const t=TH[b.dataset.i];b.classList.toggle('on',q('.sWk').value.toLowerCase()===t[1]&&q('.sWe').value.toLowerCase()===t[2])});
-  thSync();th.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.i];q('.sWk').value=t[1];q('.sWe').value=t[2];q('.sFg').value=t[3];cal.setCfg({wk:t[1],we:t[2],fg:t[3]});thSync()};
+  thSync();th.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.i];q('.sWk').value=t[1];q('.sWe').value=t[2];q('.sFg').value=t[3];cal.setCfg({wk:t[1],we:t[2],fg:t[3],sd:'',sf:''});sideSync();thSync()};
   ['.sWk','.sWe'].forEach(k=>q(k).addEventListener('input',thSync));q('.sReset').addEventListener('click',thSync);
   if(isDesk()){
     Promise.resolve(py('get_cfg')).then(g=>{if(!g)return;q('.sOp').value=g.op;q('.sOpV').textContent=g.op+'%';q('.sAuto').checked=!!g.auto;});
